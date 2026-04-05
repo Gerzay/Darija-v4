@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>دارجة · Fluent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ─────────────── TOKENS ─────────────── */
+:root{
+  --bg:#07090f;--s0:#0c0f1a;--s1:#101525;--s2:#161e30;--s3:#1c2640;--s4:#232f50;
+  --bd:#26334f;--bd2:#334060;
+  --g1:#e8a225;--g2:#f5c455;--g3:#ffe799;
+  --gd:rgba(232,162,37,.14);--gg:rgba(232,162,37,.3);
+  --jade:#1dc98a;--jd:rgba(29,201,138,.13);
+  --rose:#f0607a;--rd:rgba(240,96,122,.13);
+  --sky:#4db8f5;--skd:rgba(77,184,245,.13);
+  --vio:#9b7ff5;--vd:rgba(155,127,245,.13);
+  --ora:#f5884d;--od:rgba(245,136,77,.13);
+  --t1:#e8eeff;--t2:#7a8aaa;--t3:#3a4560;
+  --r:16px;--r2:12px;--r3:8px;
+  --nav:60px;
+  --font:'Plus Jakarta Sans',system-ui,sans-serif;
+}
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;overflow:hidden}
+body{height:100%;font-family:var(--font);color:var(--t1);background:var(--bg);
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+  overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+
+/* ─────────────── SHELL ─────────────── */
+.shell{
+  position:relative;max-width:430px;height:100dvh;
+  margin:0 auto;overflow:hidden;
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  border-left:1px solid var(--bd);border-right:1px solid var(--bd);
+}
+
+/* Ambient mesh */
+.mesh{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.mesh::before{content:'';position:absolute;width:500px;height:500px;
+  top:-180px;left:-100px;
+  background:radial-gradient(ellipse,rgba(232,162,37,.06) 0%,transparent 60%);
+  animation:drift 18s ease-in-out infinite alternate}
+.mesh::after{content:'';position:absolute;width:400px;height:400px;
+  bottom:-100px;right:-80px;
+  background:radial-gradient(ellipse,rgba(29,201,138,.04) 0%,transparent 60%);
+  animation:drift 22s ease-in-out infinite alternate-reverse}
+@keyframes drift{0%{transform:translate(0,0)}100%{transform:translate(30px,20px)}}
+
+/* ─────────────── SCREENS ─────────────── */
+.scr{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;
+  transform:translate3d(24px,0,0) scale(.985);
+  transition:opacity .24s cubic-bezier(.4,0,.2,1),transform .24s cubic-bezier(.4,0,.2,1);
+  z-index:2;overflow:hidden;will-change:transform,opacity;
+}
+.scr.on{opacity:1;pointer-events:all;transform:none}
+.scr.out{opacity:0;transform:translate3d(-24px,0,0) scale(.985)}
+
+/* ─────────────── NAV ─────────────── */
+.nav{
+  position:absolute;bottom:0;left:0;right:0;
+  height:var(--nav);
+  background:rgba(12,15,26,.92);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-top:1px solid var(--bd);
+  display:flex;align-items:stretch;z-index:60;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;background:none;border:none;cursor:pointer;position:relative;
+  -webkit-tap-highlight-color:transparent}
+.ni{font-size:19px;line-height:1;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.nl{font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+  color:var(--t3);transition:color .18s}
+.nb.on .nl{color:var(--g1)}
+.nb.on .ni{transform:translateY(-2px)}
+.nb.on::after{content:'';position:absolute;top:0;left:25%;right:25%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--g1),transparent);border-radius:0 0 4px 4px}
+
+/* ─────────────── SHARED HEADER ─────────────── */
+.hd{display:flex;align-items:center;gap:10px;padding:13px 15px 11px;
+  border-bottom:1px solid var(--bd);flex-shrink:0;
+  background:rgba(12,15,26,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.back-btn{width:32px;height:32px;border-radius:9px;background:var(--s2);
+  border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;
+  font-size:14px;cursor:pointer;color:var(--t2);transition:border-color .15s,color .15s;flex-shrink:0}
+.back-btn:active{transform:scale(.93)}
+.hd-title{font-size:15px;font-weight:800;flex:1;letter-spacing:-.3px}
+.hd-chip{font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:20px;
+  background:var(--gd);border:1px solid rgba(232,162,37,.3);color:var(--g1);white-space:nowrap}
+
+.pbar{height:2px;background:var(--s3);flex-shrink:0;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,var(--g1),var(--g2));
+  border-radius:0 2px 2px 0;transition:width .45s ease;will-change:width}
+
+/* ─────────────── HOME ─────────────── */
+.home-top{display:flex;align-items:flex-start;justify-content:space-between;
+  padding:18px 16px 0;flex-shrink:0;position:relative;z-index:1}
+.brand{display:flex;flex-direction:column;gap:3px}
+.brand-ar{font-family:'Amiri',serif;font-size:30px;font-weight:700;
+  background:linear-gradient(120deg,var(--g1),var(--g2) 55%,var(--g3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.1}
+.brand-en{font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--t3)}
+.lv-badge{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;
+  background:var(--gd);border:1px solid rgba(232,162,37,.35);cursor:pointer;
+  transition:background .15s}
+.lv-badge-icon{font-size:14px}
+.lv-badge-text{font-size:11px;font-weight:800;color:var(--g1)}
+
+.hscroll{flex:1;overflow-y:auto;padding:12px 14px calc(var(--nav)+14px);
+  display:flex;flex-direction:column;gap:12px;
+  overscroll-behavior:contain;position:relative;z-index:1}
+.hscroll::-webkit-scrollbar{display:none}
+
+/* Daily card */
+.daily-card{
+  background:linear-gradient(135deg,var(--s2) 0%,var(--s3) 100%);
+  border:1px solid var(--bd2);border-radius:var(--r);
+  padding:14px 15px;display:flex;align-items:center;gap:12px;
+  position:relative;overflow:hidden;cursor:pointer;
+  transition:border-color .15s,transform .12s;
+}
+.daily-card::before{content:'';position:absolute;top:-30px;right:-30px;
+  width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(232,162,37,.09),transparent 70%)}
+.daily-card:active{transform:scale(.985)}
+.daily-icon{font-size:32px;flex-shrink:0;line-height:1;
+  filter:drop-shadow(0 0 8px rgba(232,162,37,.4))}
+.daily-text{flex:1;min-width:0}
+.daily-title{font-size:13.5px;font-weight:800;color:var(--t1)}
+.daily-sub{font-size:11.5px;color:var(--t2);margin-top:2px;line-height:1.45}
+.daily-streak{font-family:'Amiri',serif;font-size:26px;font-weight:700;color:var(--g1);
+  flex-shrink:0;line-height:1}
+
+/* Stats grid */
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sc{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r2);
+  padding:11px 8px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.sv{font-family:'Amiri',serif;font-size:21px;font-weight:700;line-height:1}
+.sl{font-size:9.5px;font-weight:700;color:var(--t3);letter-spacing:.4px;text-transform:uppercase}
+
+/* Level progress */
+.lp-card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r2);padding:12px 14px}
+.lp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.lp-label{font-size:11.5px;font-weight:700;color:var(--t2)}
+.lp-val{font-size:11.5px;font-weight:800;color:var(--g1)}
+.lp-track{height:7px;background:var(--s3);border-radius:7px;overflow:hidden;margin-bottom:5px}
+.lp-fill{height:100%;background:linear-gradient(90deg,var(--g1),var(--g2));
+  border-radius:7px;transition:width .9s cubic-bezier(.34,1.56,.64,1);will-change:width}
+.lp-sub{font-size:10px;color:var(--t3);text-align:right}
+
+/* Section label */
+.sec{font-size:9.5px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase;
+  color:var(--t3);padding:0 2px}
+
+/* Lesson list */
+.llist{display:flex;flex-direction:column;gap:6px}
+.lcard{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r2);
+  padding:12px 13px;display:flex;align-items:center;gap:12px;cursor:pointer;
+  position:relative;overflow:hidden;
+  transition:border-color .15s,background .15s;will-change:auto}
+.lcard::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 50%,rgba(232,162,37,.025));pointer-events:none}
+.lcard:active:not(.locked){transform:scale(.985)}
+.lcard.done{border-color:rgba(29,201,138,.28)}
+.lcard.locked{opacity:.32;cursor:not-allowed}
+.lcard:not(.locked):hover{border-color:var(--bd2);background:var(--s2)}
+.lic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;
+  justify-content:center;font-size:18px;flex-shrink:0;border:1px solid transparent}
+.lic.g{background:var(--gd);border-color:rgba(232,162,37,.22)}
+.lic.j{background:var(--jd);border-color:rgba(29,201,138,.22)}
+.lic.r{background:var(--rd);border-color:rgba(240,96,122,.22)}
+.lic.s{background:var(--skd);border-color:rgba(77,184,245,.22)}
+.lic.v{background:var(--vd);border-color:rgba(155,127,245,.22)}
+.lic.o{background:var(--od);border-color:rgba(245,136,77,.22)}
+.li{flex:1;min-width:0}
+.lt{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ls{font-size:11px;color:var(--t2);margin-top:1px}
+.ltag{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:800;
+  padding:2px 7px;border-radius:20px;margin-top:4px;letter-spacing:.3px}
+.tn{background:var(--gd);color:var(--g1);border:1px solid rgba(232,162,37,.28)}
+.td{background:var(--jd);color:var(--jade);border:1px solid rgba(29,201,138,.28)}
+.tl{background:var(--s3);color:var(--t3);border:1px solid var(--bd)}
+.la{color:var(--t3);font-size:14px;flex-shrink:0}
+
+/* Quick grid */
+.qg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qc{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r2);
+  padding:13px 12px;cursor:pointer;display:flex;flex-direction:column;gap:5px;
+  transition:border-color .15s,background .15s;position:relative;overflow:hidden}
+.qc::before{content:'';position:absolute;bottom:0;right:0;width:60px;height:60px;
+  border-radius:50%;opacity:.5;transform:translate(20px,20px)}
+.qc.qa::before{background:radial-gradient(circle,rgba(232,162,37,.12),transparent)}
+.qc.qb::before{background:radial-gradient(circle,rgba(29,201,138,.1),transparent)}
+.qc.qcc::before{background:radial-gradient(circle,rgba(77,184,245,.1),transparent)}
+.qc.qd::before{background:radial-gradient(circle,rgba(155,127,245,.1),transparent)}
+.qc:active{transform:scale(.97)}
+.qc:hover{border-color:var(--bd2);background:var(--s2)}
+.qi{font-size:21px}
+.qt{font-size:13px;font-weight:800}
+.qs{font-size:10.5px;color:var(--t2);line-height:1.4}
+
+/* ─────────────── LESSON ─────────────── */
+.lbody{flex:1;overflow-y:auto;padding:13px 14px calc(var(--nav)+80px);
+  overscroll-behavior:contain;position:relative;z-index:1}
+.lbody::-webkit-scrollbar{display:none}
+.intro{background:linear-gradient(135deg,rgba(232,162,37,.1),rgba(29,201,138,.06));
+  border:1px solid rgba(232,162,37,.2);border-radius:var(--r2);
+  padding:12px 13px;margin-bottom:11px;font-size:13px;color:var(--t2);line-height:1.65}
+.stitle{font-size:11px;font-weight:800;color:var(--g1);letter-spacing:.5px;
+  margin:13px 0 7px;display:flex;align-items:center;gap:5px}
+.pc{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r2);
+  padding:12px 13px;margin-bottom:7px}
+.pc:hover{border-color:var(--bd2)}
+.par{font-family:'Amiri',serif;font-size:20px;font-weight:700;
+  direction:rtl;text-align:right;color:var(--t1);line-height:1.5}
+.plat{font-size:13px;color:var(--g1);font-weight:700;font-style:italic;margin-top:4px}
+.pfr{font-size:12px;color:var(--t2);margin-top:3px}
+.pnote{font-size:10.5px;color:var(--t3);font-style:italic;
+  margin-top:6px;padding-top:6px;border-top:1px solid var(--bd);line-height:1.5}
+.pbox{background:var(--s2);border:1px solid var(--bd2);border-radius:var(--r2);
+  padding:12px 13px;margin-top:5px;display:flex;flex-direction:column;gap:8px}
+.pq{font-size:13px;color:var(--t2);line-height:1.55}
+.pin{width:100%;padding:9px 12px;background:var(--s3);border:1px solid var(--bd);
+  border-radius:var(--r3);font-family:var(--font);font-size:14px;color:var(--t1);
+  outline:none;transition:border-color .18s;-webkit-user-select:text;user-select:text}
+.pin:focus{border-color:var(--g1)}
+.pin:disabled{opacity:.45}
+.pcheck{padding:9px;border-radius:var(--r3);border:none;
+  background:linear-gradient(90deg,var(--g1),var(--g2));
+  font-family:var(--font);font-size:13px;font-weight:800;color:#0a0c14;
+  cursor:pointer;transition:opacity .15s,transform .1s}
+.pcheck:active{transform:scale(.97)}
+.pcheck:hover{opacity:.9}
+.pres{padding:9px 12px;border-radius:var(--r3);font-size:12.5px;line-height:1.55;display:none}
+.pres.ok{display:block;background:var(--jd);border:1px solid rgba(29,201,138,.3);color:var(--jade)}
+.pres.ko{display:block;background:var(--rd);border:1px solid rgba(240,96,122,.3);color:var(--rose)}
+
+.done-cta{position:fixed;bottom:calc(var(--nav)+10px);left:50%;transform:translateX(-50%);
+  width:calc(100% - 28px);max-width:402px;
+  padding:13px;border-radius:var(--r2);border:none;
+  background:linear-gradient(90deg,var(--g1),var(--g2));
+  font-family:var(--font);font-size:14px;font-weight:800;color:#0a0c14;
+  cursor:pointer;box-shadow:0 4px 28px rgba(232,162,37,.32);
+  transition:box-shadow .2s,transform .1s;z-index:40;letter-spacing:.1px}
+.done-cta:hover{box-shadow:0 6px 36px rgba(232,162,37,.42)}
+.done-cta:active{transform:translateX(-50%) scale(.985)}
+
+/* ─────────────── FLASH ─────────────── */
+.farea{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:14px 16px;gap:14px;overflow:hidden;position:relative;z-index:1}
+.fsel{width:100%;max-width:360px;padding:9px 13px;
+  background:var(--s2);border:1px solid var(--bd);border-radius:var(--r2);
+  font-family:var(--font);font-size:13px;color:var(--t1);outline:none;
+  appearance:none;cursor:pointer;transition:border-color .15s}
+.fsel:focus{border-color:var(--g1)}
+.scene{width:100%;max-width:360px;height:206px;perspective:1600px;cursor:pointer}
+.inner{width:100%;height:100%;position:relative;
+  transform-style:preserve-3d;transition:transform .42s cubic-bezier(.4,0,.2,1);will-change:transform}
+.inner.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;
+  background:linear-gradient(145deg,var(--s2),var(--s3));
+  border:1px solid var(--bd);border-radius:var(--r);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  padding:20px;text-align:center;gap:6px}
+.face:hover{border-color:var(--bd2)}
+.fback{transform:rotateY(180deg)}
+.fhint{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--t3)}
+.far-word{font-family:'Amiri',serif;font-size:32px;font-weight:700;color:var(--t1);line-height:1.2}
+.flat-word{font-size:15px;color:var(--g1);font-weight:700;font-style:italic}
+.fmean{font-size:17px;font-weight:800;color:var(--t1);line-height:1.3}
+.ffr{font-size:12.5px;color:var(--t2);margin-top:2px}
+.fex{font-size:11px;color:var(--t3);font-style:italic;margin-top:4px;line-height:1.5;
+  max-width:300px}
+.ftap{font-size:10px;color:var(--t3);margin-top:6px}
+
+.fbtns{display:flex;gap:9px;width:100%;max-width:360px;
+  transition:opacity .25s;will-change:opacity}
+.fbtn{flex:1;padding:12px;border-radius:var(--r2);border:1.5px solid;
+  font-family:var(--font);font-size:13.5px;font-weight:800;cursor:pointer;
+  transition:background .15s,transform .1s;letter-spacing:.1px}
+.fbtn:active{transform:scale(.96)}
+.fno{background:var(--rd);border-color:rgba(240,96,122,.38);color:var(--rose)}
+.fno:hover{background:rgba(240,96,122,.2)}
+.fyes{background:var(--jd);border-color:rgba(29,201,138,.38);color:var(--jade)}
+.fyes:hover{background:rgba(29,201,138,.2)}
+.fstats{display:flex;gap:18px;justify-content:center}
+.fst{font-size:11.5px;color:var(--t3);display:flex;align-items:center;gap:5px}
+.fst b{color:var(--t2);font-weight:700}
+
+/* ─────────────── COACH ─────────────── */
+.coach-hd{display:flex;align-items:center;gap:10px;padding:11px 14px 10px;
+  border-bottom:1px solid var(--bd);flex-shrink:0;
+  background:rgba(12,15,26,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.cav{width:34px;height:34px;border-radius:50%;
+  background:var(--gd);border:1px solid rgba(232,162,37,.3);
+  display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ci{flex:1}
+.cn{font-size:14px;font-weight:800}
+.cs{font-size:10.5px;color:var(--jade);display:flex;align-items:center;gap:4px;margin-top:1px}
+.cs::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--jade);
+  box-shadow:0 0 6px var(--jade);flex-shrink:0}
+.mbar{padding:7px 12px;border-bottom:1px solid var(--bd);
+  display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.mbar::-webkit-scrollbar{display:none}
+.mb{padding:5px 11px;border-radius:20px;font-family:var(--font);
+  font-size:11px;font-weight:700;border:1px solid var(--bd);
+  background:var(--s2);color:var(--t2);cursor:pointer;white-space:nowrap;
+  flex-shrink:0;transition:all .15s}
+.mb:hover{border-color:var(--bd2);color:var(--t1)}
+.mb.on{background:var(--gd);border-color:rgba(232,162,37,.38);color:var(--g1)}
+
+.msgbox{flex:1;overflow-y:auto;padding:12px 14px;
+  display:flex;flex-direction:column;gap:8px;
+  overscroll-behavior:contain;position:relative;z-index:1}
+.msgbox::-webkit-scrollbar{width:2px}
+.msgbox::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+
+.empty-chat{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:10px;padding:24px;text-align:center}
+.emj{font-size:46px;animation:flt 3.5s ease-in-out infinite;will-change:transform}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.et{font-family:'Amiri',serif;font-size:22px;font-weight:700}
+.es{font-size:13px;color:var(--t2);line-height:1.65;max-width:260px}
+
+.msg{display:flex;gap:7px;animation:mup .22s ease;will-change:opacity,transform}
+@keyframes mup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.u{flex-direction:row-reverse}
+.mav2{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:12px;flex-shrink:0;margin-top:2px}
+.mav2.ai{background:var(--gd);border:1px solid rgba(232,162,37,.28)}
+.mav2.u{background:var(--skd);border:1px solid rgba(77,184,245,.28)}
+.mb2{max-width:82%;padding:9px 13px;border-radius:16px;
+  font-size:13.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.mb2.ai{background:var(--s2);border:1px solid var(--bd);
+  border-top-left-radius:3px;color:var(--t1)}
+.mb2.u{background:var(--skd);border:1px solid rgba(77,184,245,.2);
+  border-top-right-radius:3px;color:var(--t1)}
+
+.typing-row{display:flex;gap:7px;align-items:flex-end}
+.tdots{padding:11px 14px;background:var(--s2);border:1px solid var(--bd);
+  border-radius:16px;border-top-left-radius:3px;
+  display:flex;gap:4px;align-items:center}
+.td{width:5px;height:5px;border-radius:50%;background:var(--t3);
+  animation:blink 1.3s ease-in-out infinite}
+.td:nth-child(2){animation-delay:.2s}
+.td:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.18;transform:scale(.75)}40%{opacity:1;transform:scale(1)}}
+
+.chips{padding:5px 12px 6px;display:flex;gap:5px;overflow-x:auto;
+  scrollbar-width:none;flex-shrink:0}
+.chips::-webkit-scrollbar{display:none}
+.chip{padding:5px 11px;border-radius:20px;font-family:var(--font);font-size:11px;
+  font-weight:600;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);
+  cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .15s}
+.chip:hover{border-color:var(--g1);color:var(--g1);background:var(--gd)}
+.chip:active{transform:scale(.95)}
+
+.cbar{padding:7px 11px 10px;border-top:1px solid var(--bd);
+  display:flex;gap:7px;align-items:flex-end;flex-shrink:0;
+  background:rgba(12,15,26,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.cta{flex:1;padding:9px 12px;background:var(--s2);border:1px solid var(--bd);
+  border-radius:20px;font-family:var(--font);font-size:14px;color:var(--t1);
+  outline:none;resize:none;min-height:38px;max-height:96px;
+  transition:border-color .15s;-webkit-user-select:text;user-select:text}
+.cta:focus{border-color:var(--g1)}
+.cta::placeholder{color:var(--t3)}
+.csnd{width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,var(--g1),var(--g2));border:none;
+  color:#0a0c14;font-size:15px;font-weight:800;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:opacity .15s,transform .1s;box-shadow:0 2px 14px rgba(232,162,37,.28)}
+.csnd:hover{opacity:.9}
+.csnd:active{transform:scale(.9)}
+.csnd:disabled{background:var(--s3);box-shadow:none;cursor:not-allowed;color:var(--t3)}
+
+/* ─────────────── VOCAB ─────────────── */
+.vsw{padding:8px 13px;border-bottom:1px solid var(--bd);flex-shrink:0;
+  background:rgba(12,15,26,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.vs{width:100%;padding:8px 13px;background:var(--s2);border:1px solid var(--bd);
+  border-radius:20px;font-family:var(--font);font-size:13px;color:var(--t1);
+  outline:none;transition:border-color .15s;-webkit-user-select:text;user-select:text}
+.vs:focus{border-color:var(--g1)}
+.vs::placeholder{color:var(--t3)}
+.vcbar{padding:6px 11px;border-bottom:1px solid var(--bd);
+  display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.vcbar::-webkit-scrollbar{display:none}
+.vct{padding:4px 10px;border-radius:20px;font-size:10.5px;font-weight:700;
+  border:1px solid var(--bd);background:var(--s2);color:var(--t2);
+  cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .15s}
+.vct.on{background:var(--gd);border-color:rgba(232,162,37,.35);color:var(--g1)}
+.vscroll{flex:1;overflow-y:auto;padding:8px 12px calc(var(--nav)+8px);
+  overscroll-behavior:contain}
+.vscroll::-webkit-scrollbar{display:none}
+.vinfo{font-size:10px;color:var(--t3);font-weight:700;letter-spacing:.5px;
+  text-transform:uppercase;margin-bottom:7px;padding-left:2px}
+.vi{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r2);
+  padding:10px 12px;margin-bottom:6px;cursor:pointer;transition:border-color .15s}
+.vi:hover{border-color:var(--bd2)}
+.vi.open{border-color:rgba(232,162,37,.3)}
+.vr1{display:flex;align-items:center;gap:8px}
+.var2{font-family:'Amiri',serif;font-size:17px;font-weight:700;direction:rtl;flex-shrink:0}
+.vlat2{font-size:12.5px;color:var(--g1);font-weight:700;font-style:italic;
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ven2{font-size:11px;color:var(--t2);flex-shrink:0}
+.vexp{overflow:hidden;max-height:0;transition:max-height .28s cubic-bezier(.4,0,.2,1)}
+.vi.open .vexp{max-height:160px}
+.vexin{padding-top:8px;margin-top:8px;border-top:1px solid var(--bd);
+  display:flex;flex-direction:column;gap:4px}
+.vfr2{font-size:11.5px;color:var(--t2);line-height:1.5}
+.vexar{font-family:'Amiri',serif;font-size:13px;direction:rtl;text-align:right;
+  color:var(--t1);line-height:1.4}
+.vtip2{font-size:10.5px;color:var(--g1);font-style:italic}
+
+/* ─────────────── TOAST & XP POP ─────────────── */
+.toast{position:fixed;top:12px;left:50%;
+  transform:translate3d(-50%,-70px,0);
+  background:rgba(22,30,48,.95);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--bd2);border-radius:24px;
+  padding:8px 18px;font-size:13px;font-weight:700;color:var(--g1);
+  transition:transform .34s cubic-bezier(.34,1.56,.64,1);
+  z-index:300;box-shadow:0 8px 32px rgba(0,0,0,.6);
+  white-space:nowrap;max-width:330px;text-align:center;will-change:transform}
+.toast.show{transform:translate3d(-50%,0,0)}
+
+.xpp{position:fixed;font-size:13px;font-weight:800;color:var(--g2);
+  text-shadow:0 0 10px var(--gg);pointer-events:none;z-index:400;
+  animation:xpup .85s cubic-bezier(.4,0,.6,1) forwards;will-change:transform,opacity}
+@keyframes xpup{
+  0%{opacity:1;transform:translateY(0) scale(1)}
+  60%{opacity:1;transform:translateY(-32px) scale(1.12)}
+  100%{opacity:0;transform:translateY(-54px) scale(.9)}
+}
+</style>
+</head>
+<body>
+<div class="toast" id="toast">🎉</div>
+<div class="shell">
+<div class="mesh"></div>
+
+<!-- ════ HOME ════ -->
+<div class="scr on" id="sHome">
+  <div class="home-top">
+    <div class="brand">
+      <div class="brand-ar">دارجة · Fluent</div>
+      <div class="brand-en">Moroccan Arabic</div>
+    </div>
+    <div class="lv-badge" id="lvBadge"><span class="lv-badge-icon">⚡</span><span class="lv-badge-text" id="lvText">A1</span></div>
+  </div>
+  <div class="hscroll">
+    <div class="daily-card" onclick="goContinue()">
+      <div class="daily-icon">🔥</div>
+      <div class="daily-text">
+        <div class="daily-title">Daily Streak</div>
+        <div class="daily-sub" id="dailySub">Keep going — every session counts</div>
+      </div>
+      <div class="daily-streak" id="dailyStreak">1</div>
+    </div>
+    <div class="stats3">
+      <div class="sc"><div class="sv" id="sXP" style="color:var(--g1)">0</div><div class="sl">⭐ XP</div></div>
+      <div class="sc"><div class="sv" id="sDone" style="color:var(--jade)">0</div><div class="sl">✅ Done</div></div>
+      <div class="sc"><div class="sv" id="sCards" style="color:var(--sky)">0</div><div class="sl">🃏 Cards</div></div>
+    </div>
+    <div class="lp-card">
+      <div class="lp-top"><span class="lp-label" id="lpLabel">Level 1 · A1 Beginner</span><span class="lp-val" id="lpVal">0 / 120 XP</span></div>
+      <div class="lp-track"><div class="lp-fill" id="lpFill" style="width:0%"></div></div>
+      <div class="lp-sub" id="lpSub">0% to next level</div>
+    </div>
+    <div class="sec">📚 Learning Path</div>
+    <div class="llist" id="llist"></div>
+    <div class="sec">⚡ Practice</div>
+    <div class="qg">
+      <div class="qc qa" onclick="goFlash()"><div class="qi">🃏</div><div class="qt">Flashcards</div><div class="qs">SRS memory system</div></div>
+      <div class="qc qb" onclick="goCoach()"><div class="qi">🤖</div><div class="qt">AI Coach</div><div class="qs">Chat · get corrected</div></div>
+      <div class="qc qcc" onclick="goVocab()"><div class="qi">📖</div><div class="qt">Vocabulary</div><div class="qs">500+ Darija words</div></div>
+      <div class="qc qd" onclick="goCoach('roleplay')"><div class="qi">🎭</div><div class="qt">Roleplay</div><div class="qs">Real scenarios</div></div>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nb on" id="nb0" onclick="goHome(this)"><span class="ni">🏠</span><span class="nl">Home</span></button>
+    <button class="nb" id="nb1" onclick="goFlash();sNav(this)"><span class="ni">🃏</span><span class="nl">Cards</span></button>
+    <button class="nb" id="nb2" onclick="goCoach();sNav(this)"><span class="ni">🤖</span><span class="nl">Coach</span></button>
+    <button class="nb" id="nb3" onclick="goVocab();sNav(this)"><span class="ni">📖</span><span class="nl">Vocab</span></button>
+  </nav>
+</div>
+
+<!-- ════ LESSON ════ -->
+<div class="scr" id="sLesson">
+  <div class="hd">
+    <div class="back-btn" onclick="goHome()">←</div>
+    <div class="hd-title" id="lTitle">Lesson</div>
+    <div class="hd-chip" id="lChip">A1</div>
+  </div>
+  <div class="pbar"><div class="pfill" id="lProg" style="width:0%"></div></div>
+  <div class="lbody" id="lbody"></div>
+  <button class="done-cta" onclick="doneLesson()">Complete Lesson ✓</button>
+</div>
+
+<!-- ════ FLASH ════ -->
+<div class="scr" id="sFlash">
+  <div class="hd">
+    <div class="back-btn" onclick="goHome()">←</div>
+    <div class="hd-title">Flashcards</div>
+    <div class="hd-chip" id="fChip">1/20</div>
+  </div>
+  <div class="pbar"><div class="pfill" id="fProg" style="width:0%"></div></div>
+  <div class="farea">
+    <select class="fsel" id="fsel" onchange="loadDeck()">
+      <option value="greet">👋 Greetings</option>
+      <option value="spirit">🕊 Spiritual</option>
+      <option value="family">👨‍👩‍👧 Family</option>
+      <option value="daily">☀️ Daily Life</option>
+      <option value="verbs">⚡ Verbs</option>
+      <option value="nums">🔢 Numbers & Time</option>
+      <option value="food">🍵 Food & Market</option>
+      <option value="gram">📐 Grammar Patterns</option>
+      <option value="bro">📖 Brochure Phrases</option>
+      <option value="culture">🏺 Culture & Expressions</option>
+    </select>
+    <div class="scene" onclick="flipCard()">
+      <div class="inner" id="inner">
+        <div class="face"><div class="fhint">Arabic · Darija</div><div class="far-word" id="cAr">—</div><div class="flat-word" id="cLat">—</div><div class="ftap">👆 tap to reveal</div></div>
+        <div class="face fback"><div class="fhint">Meaning</div><div class="fmean" id="cMean">—</div><div class="ffr" id="cFr">—</div><div class="fex" id="cEx"></div></div>
+      </div>
+    </div>
+    <div class="fbtns" id="fbtns" style="opacity:0;pointer-events:none">
+      <button class="fbtn fno" onclick="rate(false)">🔁 Again</button>
+      <button class="fbtn fyes" onclick="rate(true)">✅ Got it</button>
+    </div>
+    <div class="fstats">
+      <div class="fst">✅ <b id="fGot">0</b></div>
+      <div class="fst">🔁 <b id="fAg">0</b></div>
+      <div class="fst">🔥 <b id="fSt">0</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ COACH ════ -->
+<div class="scr" id="sCoach">
+  <div class="coach-hd">
+    <div class="back-btn" onclick="goHome()">←</div>
+    <div class="cav">🤖</div>
+    <div class="ci"><div class="cn">Darija Coach</div><div class="cs">Ready to practice</div></div>
+  </div>
+  <div class="mbar">
+    <button class="mb on" onclick="setMode('free',this)">💬 Chat</button>
+    <button class="mb" onclick="setMode('quiz',this)">🎯 Quiz</button>
+    <button class="mb" onclick="setMode('correct',this)">✏️ Correct</button>
+    <button class="mb" onclick="setMode('roleplay',this)">🎭 Roleplay</button>
+    <button class="mb" onclick="setMode('explain',this)">📘 Explain</button>
+    <button class="mb" onclick="setMode('story',this)">📜 Story</button>
+  </div>
+  <div class="msgbox" id="msgbox">
+    <div class="empty-chat" id="eChat"><div class="emj">🌙</div><div class="et">مرحباً Jerzay!</div><div class="es">Choose a mode and start chatting. I'll guide, correct gently, and help you reach fluency.</div></div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="cbar">
+    <textarea class="cta" id="cta" placeholder="اكتب بالدارجة…" rows="1" onkeydown="ctaKey(event)" oninput="ctaGrow(this)"></textarea>
+    <button class="csnd" id="csnd" onclick="cSend()">➤</button>
+  </div>
+</div>
+
+<!-- ════ VOCAB ════ -->
+<div class="scr" id="sVocab">
+  <div class="hd">
+    <div class="back-btn" onclick="goHome()">←</div>
+    <div class="hd-title">Vocabulary</div>
+    <div class="hd-chip" id="vChip">500+</div>
+  </div>
+  <div class="vsw"><input type="search" class="vs" id="vs" placeholder="Search…  ابحث" oninput="fVocab()" autocomplete="off"></div>
+  <div class="vcbar" id="vcbar"></div>
+  <div class="vscroll"><div class="vinfo" id="vinfo"></div><div id="vwords"></div></div>
+  <nav class="nav">
+    <button class="nb" onclick="goHome(document.getElementById('nb0'))"><span class="ni">🏠</span><span class="nl">Home</span></button>
+    <button class="nb" onclick="goFlash();sNav(this)"><span class="ni">🃏</span><span class="nl">Cards</span></button>
+    <button class="nb" onclick="goCoach();sNav(this)"><span class="ni">🤖</span><span class="nl">Coach</span></button>
+    <button class="nb on"><span class="ni">📖</span><span class="nl">Vocab</span></button>
+  </nav>
+</div>
+
+</div><!-- shell -->
+
+<script>
+// ╔══════════════════════════════════════════════════════╗
+// ║  DATA — 14 LESSONS                                   ║
+// ╚══════════════════════════════════════════════════════╝
+const LESSONS=[
+{id:'greet',t:'Greetings & Introductions',i:'👋',c:'g',lv:'A1',xp:25,d:[
+  {k:'intro',v:'In Morocco, greetings carry warmth and social weight. Always greet before anything else — it opens every door.'},
+  {k:'ph',title:'Core Greetings',rows:[
+    {ar:'السلام عليكم',la:'Ssalam 3alikum',fr:'La paix soit sur vous',n:'Most respectful greeting · Reply: wa 3alikum ssalam'},
+    {ar:'لاباس؟',la:'Labas?',fr:'Comment ça va?',n:'"No harm?" — the everyday standard'},
+    {ar:'لاباس، الحمد لله',la:'Labas, l7amdullah',fr:'Ça va, Dieu merci',n:'Standard positive reply'},
+    {ar:'كيف داير / دايرة؟',la:'Kif dayr / dayra?',fr:'Comment tu vas? (m/f)',n:'dayra = feminine form'},
+    {ar:'بخير، شكراً',la:'B5ir, chokran',fr:'Bien, merci',n:''},
+    {ar:'صباح الخير',la:'Sba7 l-5ir',fr:'Bonjour (matin)',n:'Reply: sba7 n-nur'},
+    {ar:'مساء الخير',la:'Msa l-5ir',fr:'Bonsoir',n:'Reply: msa n-nur'},
+    {ar:'بسلامة',la:'B-slama',fr:'Au revoir',n:'"Go in safety"'},
+    {ar:'إلى اللقاء',la:'Ila l-li9a',fr:'À bientôt',n:''},
+  ]},
+  {k:'ph',title:'Introductions',rows:[
+    {ar:'سميتي / اسمي…',la:'Smiyti…',fr:'Je m\'appelle…',n:''},
+    {ar:'منين نتا / نتي؟',la:'Mnin nta / nti?',fr:'Tu viens d\'où? (m/f)',n:''},
+    {ar:'أنا من باريس',la:'Ana men Pari',fr:'Je suis de Paris',n:''},
+    {ar:'فرحان/ة بمعرفتك',la:'Far7an/a b m3riftek',fr:'Ravi(e) de te connaître',n:''},
+    {ar:'واش كتهدر الدارجة؟',la:'Wach kat-hedr d-darija?',fr:'Tu parles darija?',n:''},
+    {ar:'كنهدر شوية',la:'Kn-hedr chwiya',fr:'Je parle un peu',n:''},
+    {ar:'مرحباً بيك',la:'Merhba bik',fr:'Bienvenue',n:''},
+  ]},
+  {k:'ex',q:'How do you say "How are you?" in Darija?',ans:['labas','kif dayr','kif dayra','لاباس'],h:'لاباس؟ (Labas?)'},
+]},
+{id:'faith',t:'Faith & Spiritual Life',i:'🕊',c:'j',lv:'A1',xp:35,d:[
+  {k:'intro',v:'Key spiritual vocabulary from Moroccan JW literature — essential for field service and meaningful conversations.'},
+  {k:'ph',title:'Core Spiritual Terms',rows:[
+    {ar:'الله',la:'Allah',fr:'Dieu',n:''},
+    {ar:'يهوه',la:'Yahwe',fr:'Jéhovah — le nom de Dieu',n:'Used in JW publications'},
+    {ar:'الإيمان',la:'l-iman',fr:'La foi',n:'الإيمان الحقيقي = la vraie foi'},
+    {ar:'الكتاب المقدس',la:'l-ktab l-mqaddes',fr:'La Bible',n:'"Le livre saint"'},
+    {ar:'الصلاة',la:'s-sala',fr:'La prière',n:''},
+    {ar:'السعادة',la:'s-s3ada',fr:'Le bonheur',n:'طريقك للسعادة = ton chemin vers le bonheur'},
+    {ar:'البركة',la:'l-baraka',fr:'La bénédiction',n:'بركات دايمة = bénédictions durables'},
+    {ar:'الجنة',la:'l-janna',fr:'Le paradis',n:''},
+    {ar:'السلام',la:'s-salam',fr:'La paix',n:'السلام الحقيقي = la vraie paix'},
+    {ar:'الحب',la:'l-7ubb',fr:'L\'amour',n:'الله كيحبنا = Dieu nous aime'},
+    {ar:'الحياة الأبدية',la:'l-7yat l-abadiyya',fr:'La vie éternelle',n:''},
+    {ar:'الحق',la:'l-7aqq',fr:'La vérité / le droit',n:''},
+    {ar:'الرجاء / الأمل',la:'r-raja / l-amal',fr:'L\'espoir',n:''},
+    {ar:'الملكوت',la:'l-malakut',fr:'Le Royaume',n:'ملكوت الله = le Royaume de Dieu'},
+    {ar:'الغفران',la:'l-ghofran',fr:'Le pardon',n:''},
+    {ar:'الخلاص',la:'l-5alas',fr:'Le salut',n:''},
+  ]},
+  {k:'ph',title:'Brochure Phrases',rows:[
+    {ar:'الله كيحبنا بزاف',la:'Allah kay7abbna bzzaf',fr:'Dieu nous aime beaucoup',n:'kay7abb = aime (présent)'},
+    {ar:'الإيمان الحقيقي طريقك للسعادة',la:'l-iman l-7aqiqi triq-k ls-s3ada',fr:'La vraie foi, ton chemin vers le bonheur',n:'Brochure title'},
+    {ar:'فاش كاين السلام الحقيقي؟',la:'Fach kayn s-salam l7aqiqi?',fr:'Où se trouve la vraie paix?',n:''},
+    {ar:'بشارة من الله',la:'Bchara men Allah',fr:'Bonne nouvelle de Dieu',n:'Brochure title'},
+    {ar:'بركات دايمة من الله اللي كيحبنا',la:'Barakat dayma men Allah lli kay7abbna',fr:'Bénédictions durables de Dieu qui nous aime',n:'Brochure title'},
+  ]},
+  {k:'ex',q:'How do you say "God loves us" in Darija?',ans:['allah kay7abbna','الله كيحبنا','allah kayhabbna'],h:'الله كيحبنا (Allah kay7abbna)'},
+]},
+{id:'family',t:'Family & Relationships',i:'👨‍👩‍👧',c:'r',lv:'A1',xp:25,d:[
+  {k:'intro',v:'Family is the core of Moroccan social life. These words appear in nearly every personal conversation.'},
+  {k:'ph',title:'Immediate Family',rows:[
+    {ar:'العيلة',la:'l-3ayla',fr:'La famille',n:'pl: l-3iylat'},
+    {ar:'الأم / يمّا',la:'l-omm / yamma',fr:'La mère / ma mère',n:'yamma = intimate form'},
+    {ar:'الأب / بّا',la:'l-bb / bba',fr:'Le père / mon père',n:'bba = intimate form'},
+    {ar:'الولد',la:'l-weld',fr:'Le fils / garçon',n:'pl: l-wlad = les enfants'},
+    {ar:'البنت',la:'l-bent',fr:'La fille',n:'pl: l-bnat'},
+    {ar:'الأخ',la:'l-5u',fr:'Le frère',n:'5oya = mon frère'},
+    {ar:'الأخت',la:'l-5t',fr:'La sœur',n:'5ty = ma sœur'},
+    {ar:'الزوج / الزوجة',la:'z-zwj / z-zwja',fr:'Le mari / La femme',n:''},
+  ]},
+  {k:'ph',title:'Extended Family',rows:[
+    {ar:'الجد / الجدة',la:'j-jdd / j-jdda',fr:'Le grand-père / La grand-mère',n:''},
+    {ar:'الخال / الخالة',la:'l-5al / l-5ala',fr:'Oncle / Tante (côté mère)',n:''},
+    {ar:'العم / العمة',la:'l-3mm / l-3mma',fr:'Oncle / Tante (côté père)',n:''},
+    {ar:'ابن العم / بنت العم',la:'bn l-3mm / bent l-3mm',fr:'Cousin(e) paternel(le)',n:''},
+    {ar:'الجار / الجيران',la:'j-jar / j-jiran',fr:'Le voisin / les voisins',n:''},
+    {ar:'الصاحب / الصاحبة',la:'s-sa7b / s-sa7ba',fr:'L\'ami / l\'amie',n:'More intimate than sdiq'},
+    {ar:'الصديق / الصديقة',la:'s-sdiq / s-sdiqa',fr:'L\'ami / l\'amie',n:''},
+    {ar:'المعرفة',la:'l-m3rfa',fr:'La connaissance',n:''},
+  ]},
+  {k:'ex',q:'How do you say "my family" in Darija?',ans:['3aylti','عيلتي','l-3ayla dyali'],h:'عيلتي (3aylti)'},
+]},
+{id:'daily',t:'Daily Life & Essential Phrases',i:'☀️',c:'g',lv:'A2',xp:30,d:[
+  {k:'intro',v:'The building blocks of everyday Moroccan conversation. Master these 20 phrases and you can survive any situation.'},
+  {k:'ph',title:'Most-Used Expressions',rows:[
+    {ar:'واخا',la:'Wakha',fr:'D\'accord / OK',n:'Probably the most useful Darija word'},
+    {ar:'مزيان / مزيانة',la:'Mzyan / mzyana',fr:'Bien / bon(ne)',n:'Used constantly to approve'},
+    {ar:'بزاف',la:'Bzzaf',fr:'Beaucoup / très',n:'كنحبك بزاف = je t\'aime beaucoup'},
+    {ar:'شوية',la:'Chwiya',fr:'Un peu / un moment',n:''},
+    {ar:'دابا',la:'Daba',fr:'Maintenant / tout de suite',n:'جي دابا = viens maintenant'},
+    {ar:'من بعد',la:'Men b3d',fr:'Après / plus tard',n:''},
+    {ar:'ما كنعرفش',la:'Ma kn3raf-ch',fr:'Je ne sais pas',n:'Essential!'},
+    {ar:'ما فهمتش',la:'Ma fhemt-ch',fr:'Je n\'ai pas compris',n:''},
+    {ar:'عاود مرة أخرى',la:'3awed merra okhra',fr:'Répète encore',n:''},
+    {ar:'بغيت…',la:'B9it…',fr:'Je veux…',n:'b9it nchreb atay = je veux du thé'},
+    {ar:'صافي / سافي',la:'Safi',fr:'OK / c\'est bon / terminé',n:'Closing word, very common'},
+    {ar:'يعني',la:'Y3ni',fr:'C\'est-à-dire / genre',n:'Used like "you know"'},
+    {ar:'والو',la:'Walu',fr:'Rien',n:'ما عندي والو = je n\'ai rien'},
+    {ar:'بالاك',la:'Balak',fr:'Attention! / fais gaffe',n:''},
+    {ar:'كيفاش؟',la:'Kifach?',fr:'Comment?',n:'kifach kat-dir? = comment tu fais?'},
+    {ar:'فين / وين كاين؟',la:'Fin / Win kayn?',fr:'Où est-ce?',n:''},
+    {ar:'شكون هو؟',la:'Chkun huwa?',fr:'Qui est-il?',n:''},
+    {ar:'علاش؟',la:'3lach?',fr:'Pourquoi?',n:''},
+    {ar:'إمتى؟',la:'Imta?',fr:'Quand?',n:''},
+    {ar:'شحال؟',la:'Ch7al?',fr:'Combien?',n:''},
+  ]},
+  {k:'ex',q:'How do you say "I don\'t know" in Darija?',ans:['ma kn3rafch','ما كنعرفش','ma kn3raf'],h:'ما كنعرفش (Ma kn3raf-ch)'},
+]},
+{id:'verbs',t:'Essential Verbs',i:'⚡',c:'v',lv:'A2',xp:35,d:[
+  {k:'intro',v:'Darija verbs are simpler than Modern Arabic. Learn these 20 core verbs with their present tense (kay- prefix) and you can express almost anything.'},
+  {k:'ph',title:'Present Tense Pattern (kay-)',rows:[
+    {ar:'كن + فعل (أنا)',la:'kn + verb (ana)',fr:'Je + verbe',n:'kn-tkallm = je parle'},
+    {ar:'كت + فعل (نتا/نتي)',la:'kat + verb',fr:'Tu + verbe',n:'kat-fhm = tu comprends'},
+    {ar:'كي + فعل (هو)',la:'kay + verb',fr:'Il + verbe',n:'kay-mchi = il va'},
+    {ar:'كت + فعل (هي)',la:'kat + verb',fr:'Elle + verbe',n:'kat-kla = elle mange'},
+    {ar:'كن + فعل + و (حنا)',la:'kn + verb + u',fr:'Nous + verbe',n:'kn-tkallimu = nous parlons'},
+    {ar:'كي + فعل + و (هوما)',la:'kay + verb + u',fr:'Ils + verbe',n:'kay-mchiw = ils vont'},
+  ]},
+  {k:'ph',title:'Core Verbs',rows:[
+    {ar:'مشى / كيمشي',la:'mcha / kay-mchi',fr:'Aller',n:'ana mchit = je suis allé(e)'},
+    {ar:'جاء / كيجي',la:'ja / kay-ji',fr:'Venir',n:'wach kat-ji? = tu viens?'},
+    {ar:'كل / كياكل',la:'kla / kay-akul',fr:'Manger',n:'b9it nakul = je veux manger'},
+    {ar:'شرب / كيشرب',la:'chrb / kay-chrb',fr:'Boire',n:''},
+    {ar:'تكلم / كيتكلم',la:'tkllm / kay-tkllm',fr:'Parler',n:''},
+    {ar:'فهم / كيفهم',la:'fhm / kay-fhm',fr:'Comprendre',n:''},
+    {ar:'عرف / كيعرف',la:'3rf / kay-3rf',fr:'Savoir / connaître',n:''},
+    {ar:'بغى / كيبغي',la:'b9a / kay-b9i',fr:'Vouloir',n:'b9it = je veux'},
+    {ar:'قرأ / كيقرا',la:'9ra / kay-9ra',fr:'Lire / étudier',n:''},
+    {ar:'كتب / كيكتب',la:'ktb / kay-ktb',fr:'Écrire',n:''},
+    {ar:'شاف / كيشوف',la:'chaf / kay-chuf',fr:'Voir',n:''},
+    {ar:'سمع / كيسمع',la:'sm3 / kay-sm3',fr:'Entendre',n:''},
+    {ar:'حب / كيحب',la:'7bb / kay-7bb',fr:'Aimer',n:'الله كيحبنا'},
+    {ar:'قال / كيقول',la:'9al / kay-9ul',fr:'Dire',n:'الكتاب كيقول…'},
+    {ar:'دخل / كيدخل',la:'d5l / kay-d5l',fr:'Entrer',n:''},
+    {ar:'خرج / كيخرج',la:'5rj / kay-5rj',fr:'Sortir',n:''},
+    {ar:'جلس / كيجلس',la:'jls / kay-jls',fr:'S\'asseoir',n:''},
+    {ar:'طلب / كيطلب',la:'tlb / kay-tlb',fr:'Demander / commander',n:''},
+    {ar:'شرى / كيشري',la:'chra / kay-chri',fr:'Acheter',n:''},
+    {ar:'باع / كيبيع',la:'ba3 / kay-bi3',fr:'Vendre',n:''},
+  ]},
+  {k:'ex',q:'Say "he goes" using the kay- present pattern',ans:['kay-mchi','kaymchi','كيمشي'],h:'كيمشي (kay-mchi)'},
+]},
+{id:'nums',t:'Numbers, Time & Dates',i:'🕐',c:'s',lv:'A2',xp:25,d:[
+  {k:'intro',v:'Moroccans mix Darija and French numbers freely. Learn Darija 1–20 solidly, then the time and day vocabulary.'},
+  {k:'ph',title:'Numbers 1–20',rows:[
+    {ar:'واحد / جوج / تلاتة',la:'wa7d / juj / tlata',fr:'1 / 2 / 3',n:''},
+    {ar:'ربعة / خمسة / ستة',la:'rb3a / 5emsa / stta',fr:'4 / 5 / 6',n:''},
+    {ar:'سبعة / تمنية / تسعود',la:'sb3a / tmanya / ts3ud',fr:'7 / 8 / 9',n:''},
+    {ar:'عشرة / حداش / طناش',la:'3chra / 7dash / tnach',fr:'10 / 11 / 12',n:''},
+    {ar:'تلتاش / ربعتاش / خمستاش',la:'tltach / rb3tach / 5mstach',fr:'13 / 14 / 15',n:''},
+    {ar:'ستاش / سباعتاش / عشرين',la:'stach / sb3tach / 3chrin',fr:'16 / 17 / 20',n:''},
+    {ar:'ميا / ألف',la:'miya / alf',fr:'100 / 1000',n:''},
+  ]},
+  {k:'ph',title:'Time & Days',rows:[
+    {ar:'شحال الوقت؟',la:'Ch7al l-we9t?',fr:'Quelle heure est-il?',n:''},
+    {ar:'الساعة واحد',la:'s-sa3a wa7d',fr:'Il est 1 heure',n:''},
+    {ar:'الصباح / نص النهار / المساء',la:'s-sba7 / ness n-nhar / l-msa',fr:'matin / midi / soir',n:''},
+    {ar:'اليوم / غدا / لبارح',la:'l-yum / ghedda / l-bare7',fr:'aujourd\'hui / demain / hier',n:''},
+    {ar:'الأسبوع / الشهر / العام',la:'l-isbuc / ch-chr / l-3am',fr:'semaine / mois / année',n:''},
+    {ar:'يوم الاثنين / التلات / الأربعاء',la:'nhar l-tnayn / t-tlat / l-arb3a',fr:'Lundi / Mardi / Mercredi',n:''},
+    {ar:'يوم الخميس / الجمعة / السبت / الحد',la:'l-5mis / j-jm3a / s-sbt / l-7dd',fr:'Jeudi / Vendredi / Samedi / Dimanche',n:''},
+  ]},
+  {k:'ex',q:'Count 1–5 in Darija',ans:['wa7d juj tlata rb3a 5emsa','واحد جوج تلاتة ربعة خمسة'],h:'واحد جوج تلاتة ربعة خمسة'},
+]},
+{id:'food',t:'Food, Tea & Markets',i:'🍵',c:'o',lv:'A2',xp:30,d:[
+  {k:'intro',v:'Food and tea are central to Moroccan hospitality. These phrases open doors, build warmth, and help you in every souk and home.'},
+  {k:'ph',title:'Food & Drinks',rows:[
+    {ar:'الأتاي ديال المنعنع',la:'l-atay d n-n3na3',fr:'Le thé à la menthe',n:'Sacred Moroccan ritual'},
+    {ar:'الخبز المغربي',la:'l-5ubz l-maghribi',fr:'Le pain marocain',n:'Round flatbread, with everything'},
+    {ar:'الكسكس',la:'l-ksksu',fr:'Le couscous',n:'Friday dish tradition'},
+    {ar:'الطجين',la:'t-tjin',fr:'Le tajine',n:'Slow-cooked stew'},
+    {ar:'الحريرة',la:'l-7rira',fr:'La harira',n:'National soup — esp. Ramadan'},
+    {ar:'البسطيلة',la:'l-bastila',fr:'La bastilla',n:'Sweet-savory pigeon pastry'},
+    {ar:'المشوي',la:'l-mechwi',fr:'La viande grillée',n:''},
+    {ar:'الكفتة',la:'l-kafta',fr:'La kefta (viande hachée)',n:''},
+    {ar:'اللحم / الفرخة / الحوت',la:'l-l7em / l-fer5a / l-7ut',fr:'Viande / Poulet / Poisson',n:''},
+    {ar:'الخضرة',la:'l-5odra',fr:'Les légumes',n:''},
+    {ar:'الزيتون / الحمص',la:'z-zitun / l-7ammus',fr:'Olives / pois chiches',n:''},
+    {ar:'الماء / العصير / الحليب',la:'l-ma / l-3sir / l-7lib',fr:'Eau / jus / lait',n:''},
+    {ar:'الزبدة / العسل / السكر',la:'z-zbda / l-3sl / s-skkar',fr:'Beurre / miel / sucre',n:''},
+    {ar:'بلا سكر عفاك',la:'Bla skkar 3fak',fr:'Sans sucre s\'il te plaît',n:'Very useful at café!'},
+  ]},
+  {k:'ph',title:'Market Phrases',rows:[
+    {ar:'بشحال هاد الشي؟',la:'B ch7al had ch-chi?',fr:'Combien ça coûte?',n:'Most essential market phrase'},
+    {ar:'غالي بزاف',la:'Ghali bzzaf',fr:'C\'est trop cher',n:''},
+    {ar:'ارخص شوية',la:'R5es chwiya',fr:'Un peu moins cher',n:'For bargaining'},
+    {ar:'واخا، نشريه',la:'Wakha, nchrih',fr:'OK, je l\'achète',n:''},
+    {ar:'عطيني واحد كيلو',la:'3tini wa7d kilu',fr:'Donne-moi un kilo',n:''},
+  ]},
+  {k:'ex',q:'How do you ask "how much does this cost?"',ans:['bchhal had chi','bchhal','b ch7al'],h:'بشحال هاد الشي؟ (B ch7al had ch-chi?)'},
+]},
+{id:'negation',t:'Negation & Questions',i:'❓',c:'r',lv:'B1',xp:40,d:[
+  {k:'intro',v:'Two of the most important grammar patterns in Darija: the ma…ch negation wrapper and all the question words.'},
+  {k:'ph',title:'Negation: ma…ch',rows:[
+    {ar:'ما فهمتش',la:'Ma fhemt-ch',fr:'Je n\'ai pas compris',n:'Wrap the verb: ma + verb + ch'},
+    {ar:'ما كنعرفش',la:'Ma kn3raf-ch',fr:'Je ne sais pas',n:''},
+    {ar:'ما مشيتش',la:'Ma mchit-ch',fr:'Je ne suis pas allé(e)',n:'Past tense negation'},
+    {ar:'ما بغيتش',la:'Ma b9it-ch',fr:'Je ne veux pas',n:''},
+    {ar:'ما عندوش',la:'Ma 3anduch',fr:'Il n\'a pas',n:'3andu = il a → ma 3anduch = il n\'a pas'},
+    {ar:'ما كانش',la:'Ma kanch',fr:'Il n\'y en a pas',n:'kayen → ma kanch'},
+    {ar:'ماشي مزيان',la:'Machi mzyan',fr:'Pas bien / ce n\'est pas bon',n:'machi = pas (pour adjectifs/noms)'},
+    {ar:'ماشي صحيح',la:'Machi s7i7',fr:'Ce n\'est pas vrai',n:''},
+    {ar:'بلا ما',la:'Bla ma',fr:'Sans que / sans faire',n:'bla ma tmchi = sans y aller'},
+  ]},
+  {k:'ph',title:'Question Words',rows:[
+    {ar:'واش + جملة',la:'Wach + sentence',fr:'Est-ce que…?',n:'wach kat-fhm? = tu comprends?'},
+    {ar:'فين / وين',la:'Fin / Win',fr:'Où?',n:'fin kayn l-hammam?'},
+    {ar:'منين',la:'Mnin',fr:'D\'où?',n:'mnin nta? = tu viens d\'où?'},
+    {ar:'علاش / 3lach',la:'3lach',fr:'Pourquoi?',n:'3lach ma jitich?'},
+    {ar:'شكون',la:'Chkun',fr:'Qui?',n:''},
+    {ar:'شنو / اشنو',la:'Chnu / Achnu',fr:'Quoi?',n:'achnu bgiti? = qu\'est-ce que tu veux?'},
+    {ar:'كيفاش',la:'Kifach',fr:'Comment?',n:'kifach kat-dir? = comment tu fais?'},
+    {ar:'إمتى',la:'Imta',fr:'Quand?',n:'imta tat-ji? = quand tu viens?'},
+    {ar:'قداش / شحال',la:'9addach / ch7al',fr:'Combien?',n:''},
+    {ar:'فاش / فيما',la:'Fach / fima',fr:'Dans quoi / en quoi?',n:'fach kat-fkker? = à quoi tu penses?'},
+  ]},
+  {k:'ex',q:'Make "I went" negative in Darija',ans:['ma mchitach','ma mchit-ch','ما مشيتش'],h:'ما مشيتش (Ma mchit-ch)'},
+]},
+{id:'poss',t:'Possessives & Pronouns',i:'📐',c:'v',lv:'B1',xp:40,d:[
+  {k:'intro',v:'Darija possessives are compact suffixes attached to nouns, or the separate dyal construction. Both are used constantly.'},
+  {k:'ph',title:'Personal Pronouns',rows:[
+    {ar:'أنا / نتا / نتي',la:'Ana / Nta / Nti',fr:'Je / Tu (m) / Tu (f)',n:''},
+    {ar:'هو / هي',la:'Huwa / Hiya',fr:'Il / Elle',n:''},
+    {ar:'حنا / نتوما / هوما',la:'7na / Ntuma / Huma',fr:'Nous / Vous / Ils-Elles',n:''},
+  ]},
+  {k:'ph',title:'Possessive Suffixes (direct)',rows:[
+    {ar:'كتابي / كتابك / كتابو',la:'ktabi / ktabek / ktabu',fr:'mon/ton/son livre',n:'Direct suffix on noun'},
+    {ar:'كتابها / كتابنا / كتابكم',la:'ktabha / ktabna / ktabkum',fr:'son(f)/notre/votre livre',n:''},
+    {ar:'داري / دارك / دارو',la:'dari / darek / daru',fr:'ma/ta/sa maison',n:''},
+  ]},
+  {k:'ph',title:'Dyal Construction (separate)',rows:[
+    {ar:'الكتاب ديالي / ديالك / ديالو',la:'l-ktab dyali / dyalek / dyalu',fr:'le livre à moi/toi/lui',n:'More emphatic form'},
+    {ar:'ديالها / ديالنا / ديالكم / ديالهم',la:'dyalha / dyalna / dyalkum / dyalhum',fr:'à elle/nous/vous/eux',n:''},
+    {ar:'عندي / عندك / عندو',la:'3ndi / 3ndek / 3ndu',fr:'J\'ai / tu as / il a',n:'3ndi flus = j\'ai de l\'argent'},
+    {ar:'عندها / عندنا / عندكم',la:'3ndha / 3ndna / 3ndkum',fr:'elle a / nous avons / vous avez',n:''},
+    {ar:'خاصني / خاصك / خاصو',la:'5assni / 5assak / 5assu',fr:'Il me/te/lui faut',n:'5assak tmchi = tu dois y aller'},
+  ]},
+  {k:'ex',q:'Say "my house" two ways in Darija',ans:['dari','دارى','d-dar dyali','الدار ديالي'],h:'داري (dari) ou الدار ديالي (d-dar dyali)'},
+]},
+{id:'preach',t:'Preaching & Field Service',i:'🚪',c:'j',lv:'B1',xp:50,d:[
+  {k:'intro',v:'Practical Darija for starting spiritual conversations at the door, in the street, or in a Moroccan home.'},
+  {k:'ph',title:'Opening Conversations',rows:[
+    {ar:'عندي سؤال مهم ليك',la:'3ndi su2al muhimm lik',fr:'J\'ai une question importante pour toi',n:''},
+    {ar:'واش عندك وقت شوية؟',la:'Wach 3ndek we9t chwiya?',fr:'Tu as un moment?',n:''},
+    {ar:'بغيت نشارككم في شي',la:'B9it ncharakkum f chi',fr:'Je voudrais partager qch avec vous',n:''},
+    {ar:'هاد البروشور هو هدية ليك',la:'Had l-brochur huwa hdiyya lik',fr:'Cette brochure est un cadeau pour toi',n:''},
+    {ar:'واش كتقرا فالكتاب المقدس؟',la:'Wach kat-9ra f l-ktab l-mqaddes?',fr:'Est-ce que tu lis la Bible?',n:''},
+    {ar:'واش سمعتي علاش خلق الله الناس؟',la:'Wach sm3ti 3lach 5la9 Allah n-nas?',fr:'As-tu entendu pourquoi Dieu a créé les hommes?',n:''},
+  ]},
+  {k:'ph',title:'Sharing the Message',rows:[
+    {ar:'الله كيحبنا بزاف',la:'Allah kay7abbna bzzaf',fr:'Dieu nous aime beaucoup',n:''},
+    {ar:'يهوه كيبغي السعادة ديالنا',la:'Yahwe kay-b9i s-s3ada dyalna',fr:'Jéhovah veut notre bonheur',n:''},
+    {ar:'الكتاب المقدس كيقول…',la:'L-ktab l-mqaddes kay9ul…',fr:'La Bible dit…',n:''},
+    {ar:'الحياة الأبدية ممكن',la:'L-7yat l-abadiyya mmkna',fr:'La vie éternelle est possible',n:''},
+    {ar:'واش كيمكن نرجع مرة أخرى؟',la:'Wach kay-mkn nrj3 merra okhra?',fr:'Puis-je revenir?',n:''},
+    {ar:'هاد الآية مهمة بزاف',la:'Had l-aya muhimma bzzaf',fr:'Ce verset est très important',n:''},
+  ]},
+  {k:'ex',q:'How do you offer a brochure as a gift?',ans:['had l-brochur hdiyya','هاد البروشور هدية'],h:'هاد البروشور هو هدية ليك (Had l-brochur huwa hdiyya lik)'},
+]},
+{id:'advanced',t:'Natural Fluency & Connectors',i:'🌊',c:'s',lv:'B1+',xp:55,d:[
+  {k:'intro',v:'This is what separates a learner from a real speaker — filler words, linking expressions, and the natural rhythm of Darija.'},
+  {k:'ph',title:'Fillers & Natural Flow',rows:[
+    {ar:'يعني',la:'Y3ni',fr:'C\'est-à-dire / genre / enfin',n:'Used constantly — like "you know"'},
+    {ar:'والو / ولو',la:'Walu / Walo',fr:'Rien / rien du tout',n:'More emphatic than "rien"'},
+    {ar:'مشي موشكيل',la:'Mchi mochkil',fr:'Pas de problème',n:''},
+    {ar:'على حساب',la:'3la 7ssab',fr:'Ça dépend / selon',n:''},
+    {ar:'بصح',la:'Bs77',fr:'Mais / cependant',n:'Contrastive — like "however"'},
+    {ar:'زعما',la:'Z3ma',fr:'Soi-disant / apparemment',n:''},
+    {ar:'خاصك',la:'5assak',fr:'Tu dois / il faut que tu',n:'5assak tmchi = tu dois y aller'},
+    {ar:'كيبان ليا',la:'Kay-ban liya',fr:'Il me semble / j\'ai l\'impression',n:''},
+    {ar:'لله',la:'Lllah',fr:'Par Dieu / vraiment',n:'Emphasizer'},
+    {ar:'مولانا',la:'Mulana',fr:'Mon Dieu / Seigneur',n:'Expression of surprise'},
+    {ar:'بكل حال',la:'B-koll 7al',fr:'De toute façon / quoi qu\'il en soit',n:''},
+    {ar:'ما بالك؟',la:'Ma balak?',fr:'Et alors? / Qu\'est-ce que t\'en penses?',n:''},
+  ]},
+  {k:'ph',title:'Linking & Conditionals',rows:[
+    {ar:'حيت / لأن',la:'7it / l-ann',fr:'Parce que',n:'7it = très courant à l\'oral'},
+    {ar:'إلا / كان',la:'Ila / Kan',fr:'Si (conditionnel)',n:'ila mchiti = si tu y vas'},
+    {ar:'من بعد ما',la:'Men b3d ma',fr:'Après que',n:''},
+    {ar:'قبل ما',la:'9bl ma',fr:'Avant que',n:'9bl ma tmchi = avant que tu partes'},
+    {ar:'حتى',la:'7atta',fr:'Même / jusqu\'à / aussi',n:'Multifunctional'},
+    {ar:'بسبب / علاحقاش',la:'Bsbab / 3la 7eqqach',fr:'À cause de',n:''},
+    {ar:'بالرغم من',la:'B-rghm men',fr:'Malgré / bien que',n:''},
+  ]},
+  {k:'ex',q:'What Darija word means "nothing at all"?',ans:['walu','walo','والو','ولو'],h:'والو (Walu) — très marocain!'},
+]},
+{id:'culture',t:'Culture, Customs & Blessings',i:'🏺',c:'g',lv:'B1+',xp:50,d:[
+  {k:'intro',v:'Language is inseparable from culture. These expressions will make you sound genuinely Moroccan and build instant rapport.'},
+  {k:'ph',title:'Cultural & Religious Expressions',rows:[
+    {ar:'الحمد لله',la:'L7amdullah',fr:'Dieu merci / louange à Dieu',n:'After meals, good news, when asked how you are'},
+    {ar:'إن شاء الله',la:'Inchallah',fr:'Si Dieu le veut',n:'Don\'t make plans without this!'},
+    {ar:'سبحان الله',la:'Sub7an Allah',fr:'Gloire à Dieu / incroyable!',n:'Expression of wonder'},
+    {ar:'ماشاء الله',la:'Mcha Allah',fr:'Comme c\'est beau / que Dieu veuille',n:'Said for good things'},
+    {ar:'يعطيك الصحة',la:'Y3tik s-s77a',fr:'Merci pour ton travail / bravo',n:'"Que Dieu te donne la santé"'},
+    {ar:'الله يسلمك',la:'Allah ysalmek',fr:'Réponse polie à un remerciement',n:'"Que Dieu te protège"'},
+    {ar:'الله يرحمو',la:'Allah yar7mu',fr:'Que Dieu ait pitié de lui/elle',n:'Said for the deceased'},
+    {ar:'بالتوفيق',la:'B-ttwfi9',fr:'Bonne chance!',n:''},
+    {ar:'مبروك',la:'Mbruk',fr:'Félicitations!',n:''},
+    {ar:'عيد مبروك',la:'3id mbruk',fr:'Joyeuse fête!',n:'For Eid or any celebration'},
+    {ar:'تسلم / تسلمي',la:'Tsallm / tsallmi',fr:'Merci / bravo (m/f)',n:'Short appreciative expression'},
+    {ar:'يعطيك ألف عافية',la:'Y3tik alf 3afiya',fr:'Mille fois merci (lit.)',n:'Very warm expression'},
+  ]},
+  {k:'ph',title:'Social Norms',rows:[
+    {ar:'العيب',la:'l-3ib',fr:'La honte / c\'est mal',n:'Cultural taboo marker'},
+    {ar:'الحشومة',la:'l-7chouma',fr:'C\'est honteux',n:''},
+    {ar:'الضيافة',la:'d-dyafa',fr:'L\'hospitalité',n:'Core Moroccan value'},
+    {ar:'العزيمة',la:'l-3azima',fr:'L\'invitation (à manger)',n:'Being invited for a meal'},
+    {ar:'كليت مزيان',la:'Klit mzyan',fr:'J\'ai bien mangé',n:'Say this after a meal — polite'},
+  ]},
+  {k:'ex',q:'What do Moroccans say after a meal or when asked how they are?',ans:['l7amdullah','hamdullah','الحمد لله'],h:'الحمد لله (L7amdullah)'},
+]},
+{id:'grammar3',t:'Tenses & Advanced Grammar',i:'🧬',c:'v',lv:'B1+',xp:55,d:[
+  {k:'intro',v:'Darija has three main tenses. Master these patterns and you can express past, present, and future in any context.'},
+  {k:'ph',title:'Past Tense Patterns',rows:[
+    {ar:'مشيت / مشيتي / مشى',la:'mchit / mchiti / mcha',fr:'Je suis allé / tu es allé / il est allé',n:'Past: drop the present prefix'},
+    {ar:'كليت / كليتي / كلا',la:'klit / kliti / kla',fr:'J\'ai mangé / tu as mangé / il a mangé',n:''},
+    {ar:'فهمت / فهمتي / فهم',la:'fhemt / fhemti / fhem',fr:'J\'ai compris / tu as compris / il a compris',n:''},
+    {ar:'قلت / قلتي / قال',la:'9lt / 9lti / 9al',fr:'J\'ai dit / tu as dit / il a dit',n:'Irregular'},
+    {ar:'جيت / جيتي / جا',la:'jit / jiti / ja',fr:'Je suis venu / tu es venu / il est venu',n:'Irregular'},
+  ]},
+  {k:'ph',title:'Future Tense (ghadi + verb)',rows:[
+    {ar:'غادي نمشي',la:'Ghadi nmchi',fr:'Je vais y aller',n:'ghadi = going to (intention)'},
+    {ar:'غادي تمشي / غادي يمشي',la:'Ghadi tmchi / ghadi ymchi',fr:'Tu vas y aller / il va y aller',n:''},
+    {ar:'غادي نكمل',la:'Ghadi nkml',fr:'Je vais continuer',n:''},
+    {ar:'غادي نتعلم الدارجة',la:'Ghadi nt3llm d-darija',fr:'Je vais apprendre le darija',n:'Your goal!'},
+  ]},
+  {k:'ph',title:'Conditional & Other Patterns',rows:[
+    {ar:'كان خاصو…',la:'Kan 5assu…',fr:'Il aurait dû…',n:'Regret/advice'},
+    {ar:'لو كان…',la:'Lu kan…',fr:'Si seulement…',n:'Hypothetical'},
+    {ar:'كيبان…',la:'Kay-ban…',fr:'Il paraît que… / il semble…',n:''},
+    {ar:'من الأحسن…',la:'Men l-a7san…',fr:'Il vaut mieux…',n:''},
+    {ar:'بما أن…',la:'Bma ann…',fr:'Étant donné que…',n:'Formal connector'},
+  ]},
+  {k:'ex',q:'How do you say "I\'m going to learn Darija" in Darija?',ans:['ghadi nt3llm d-darija','غادي نتعلم الدارجة','ghadi nt3allam'],h:'غادي نتعلم الدارجة (Ghadi nt3llm d-darija)'},
+]},
+{id:'media',t:'Mosque, Media & Modern Life',i:'📱',c:'o',lv:'B1+',xp:45,d:[
+  {k:'intro',v:'Modern Moroccan Darija includes French loanwords, technology terms, and current social vocabulary essential for natural conversation.'},
+  {k:'ph',title:'Modern & Tech Vocabulary',rows:[
+    {ar:'الهاتف / التيليفون',la:'l-hatif / t-tilifun',fr:'Le téléphone',n:'Both used'},
+    {ar:'الأنترنيت',la:'l-internit',fr:'Internet',n:''},
+    {ar:'الفيسبوك / الإنستا',la:'l-fesbuk / l-insta',fr:'Facebook / Instagram',n:''},
+    {ar:'الفيديو',la:'l-video',fr:'La vidéo',n:'خصك تشوف هاد الفيديو'},
+    {ar:'الكومبيوتر / اللابطوب',la:'l-kumbyutr / l-labtub',fr:'Ordinateur / laptop',n:''},
+    {ar:'الطاكسي / الأوطوبيس',la:'t-taksi / l-utubis',fr:'Le taxi / le bus',n:''},
+    {ar:'الأفيون / التريفا',la:'l-avyu / t-triffa',fr:'L\'avion / le train',n:''},
+    {ar:'الدكتور / المستشفى',la:'d-dktur / l-mustchfa',fr:'Le médecin / l\'hôpital',n:''},
+    {ar:'الفلوس / الدراهم',la:'l-flus / d-drahem',fr:'L\'argent / les dirhams',n:''},
+    {ar:'الخدمة / الشركة',la:'l-5edma / ch-chirka',fr:'Le travail / la société',n:''},
+  ]},
+  {k:'ph',title:'Places & Institutions',rows:[
+    {ar:'المسجد / الكنيسة',la:'l-msjid / l-kni7sa',fr:'La mosquée / l\'église',n:''},
+    {ar:'القرآن',la:'l-9uran',fr:'Le Coran',n:''},
+    {ar:'المدرسة / الجامعة',la:'l-mdrasa / j-jami3a',fr:'L\'école / l\'université',n:''},
+    {ar:'الحمام / الفندق',la:'l-hammam / l-fndu9',fr:'Les bains / l\'hôtel',n:''},
+    {ar:'المطار / المحطة',la:'l-mtar / l-m7atta',fr:'L\'aéroport / la gare',n:''},
+    {ar:'بلاد / الدار البيضاء / فاس',la:'Blad / d-dar l-bayda / Fas',fr:'Au pays / Casablanca / Fès',n:''},
+  ]},
+  {k:'ex',q:'How do you say "I need to call" in Darija?',ans:['5assni ntisil','خاصني نتصل','5assni n7kem'],h:'خاصني نتصل (5assni ntisil)'},
+]},
+];
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  DATA — VOCAB (~500 words across 10 categories)     ║
+// ╚══════════════════════════════════════════════════════╝
+const V={
+greet:[
+  {ar:'السلام عليكم',la:'Ssalam 3alikum',en:'Peace be upon you',fr:'La paix soit sur vous',ex:'Reply: wa 3alikum ssalam',tip:'Always the safest, most respectful greeting'},
+  {ar:'لاباس؟',la:'Labas?',en:'How are you?',fr:'Ça va?',ex:'لاباس؟ — لاباس الحمد لله',tip:'"No harm?" — the everyday standard'},
+  {ar:'كيف داير؟',la:'Kif dayr?',en:'How are you? (m)',fr:'Comment tu vas?',ex:'كيف دايرة؟ = pour une femme',tip:'dayra = feminine form'},
+  {ar:'صباح الخير',la:'Sba7 l-5ir',en:'Good morning',fr:'Bonjour (matin)',ex:'صباح النور! (reply)',tip:'Reply: sba7 n-nur'},
+  {ar:'مساء الخير',la:'Msa l-5ir',en:'Good evening',fr:'Bonsoir',ex:'مساء النور! (reply)',tip:''},
+  {ar:'بسلامة',la:'B-slama',en:'Goodbye',fr:'Au revoir',ex:'مشيت بسلامة',tip:'"Go in safety"'},
+  {ar:'شكراً',la:'Chokran',en:'Thank you',fr:'Merci',ex:'شكراً بزاف = merci beaucoup',tip:''},
+  {ar:'عفاك',la:'3fak',en:'Please',fr:'S\'il te plaît',ex:'عفاك، عطيني الكتاب',tip:''},
+  {ar:'سمح ليا',la:'Smeh liya',en:'Excuse me / sorry',fr:'Excusez-moi / pardon',ex:'',tip:''},
+  {ar:'مرحباً بيك',la:'Merhba bik',en:'Welcome',fr:'Bienvenue',ex:'',tip:''},
+  {ar:'فرحان/ة بمعرفتك',la:'Far7an/a b m3riftek',en:'Nice to meet you',fr:'Ravi(e) de te connaître',ex:'',tip:''},
+  {ar:'إلى اللقاء',la:'Ila l-li9a',en:'See you later',fr:'À bientôt',ex:'',tip:''},
+  {ar:'تسلم',la:'Tsallm',en:'Thank you / bravo',fr:'Merci / bravo',ex:'',tip:'Short appreciative expression'},
+  {ar:'ما بالك؟',la:'Ma balak?',en:'What do you think?',fr:'Qu\'est-ce que t\'en penses?',ex:'',tip:''},
+],
+spirit:[
+  {ar:'الله',la:'Allah',en:'God',fr:'Dieu',ex:'الله كيحبنا',tip:''},
+  {ar:'يهوه',la:'Yahwe',en:'Jehovah',fr:'Jéhovah',ex:'يهوه هو اسم الله',tip:'Used in JW publications'},
+  {ar:'الإيمان',la:'l-iman',en:'Faith',fr:'La foi',ex:'الإيمان الحقيقي',tip:''},
+  {ar:'الكتاب المقدس',la:'l-ktab l-mqaddes',en:'The Bible',fr:'La Bible',ex:'كتقرا فالكتاب المقدس؟',tip:''},
+  {ar:'الصلاة',la:'s-sala',en:'Prayer',fr:'La prière',ex:'',tip:''},
+  {ar:'السعادة',la:'s-s3ada',en:'Happiness',fr:'Le bonheur',ex:'طريقك للسعادة',tip:''},
+  {ar:'البركة',la:'l-baraka',en:'Blessing',fr:'La bénédiction',ex:'بركات دايمة',tip:''},
+  {ar:'الجنة',la:'l-janna',en:'Paradise',fr:'Le paradis',ex:'',tip:''},
+  {ar:'السلام',la:'s-salam',en:'Peace',fr:'La paix',ex:'السلام الحقيقي',tip:''},
+  {ar:'الحب',la:'l-7ubb',en:'Love',fr:'L\'amour',ex:'الله كيحبنا بزاف',tip:''},
+  {ar:'الحياة الأبدية',la:'l-7yat l-abadiyya',en:'Eternal life',fr:'La vie éternelle',ex:'',tip:''},
+  {ar:'الحق',la:'l-7aqq',en:'Truth',fr:'La vérité',ex:'',tip:''},
+  {ar:'الرجاء',la:'r-raja',en:'Hope',fr:'L\'espoir',ex:'',tip:''},
+  {ar:'الملكوت',la:'l-malakut',en:'Kingdom',fr:'Le Royaume',ex:'ملكوت الله',tip:''},
+  {ar:'بشارة',la:'bchara',en:'Good news',fr:'Bonne nouvelle',ex:'بشارة من الله',tip:''},
+  {ar:'الغفران',la:'l-ghofran',en:'Forgiveness',fr:'Le pardon',ex:'',tip:''},
+  {ar:'الخلاص',la:'l-5alas',en:'Salvation',fr:'Le salut',ex:'',tip:''},
+  {ar:'المسيح',la:'l-msi7',en:'The Messiah',fr:'Le Messie/Christ',ex:'',tip:''},
+  {ar:'التوبة',la:'t-tawba',en:'Repentance',fr:'La repentance',ex:'',tip:''},
+  {ar:'الفضل',la:'l-fadl',en:'Grace / favour',fr:'La grâce / la faveur',ex:'',tip:''},
+  {ar:'الخاتمة',la:'l-5atima',en:'The end / finale',fr:'La fin / le dénouement',ex:'',tip:''},
+  {ar:'الآية',la:'l-aya',en:'Bible verse',fr:'Le verset biblique',ex:'هاد الآية مهمة',tip:''},
+],
+family:[
+  {ar:'العيلة',la:'l-3ayla',en:'Family',fr:'La famille',ex:'عيلتي كبيرة',tip:''},
+  {ar:'الأم / يمّا',la:'l-omm / yamma',en:'Mother',fr:'La mère',ex:'يمّا كاينة فالدار',tip:'yamma = ma mère (intime)'},
+  {ar:'الأب / بّا',la:'l-bb / bba',en:'Father',fr:'Le père',ex:'',tip:'bba = mon père (intime)'},
+  {ar:'الولد',la:'l-weld',en:'Son / boy',fr:'Le fils',ex:'pl: l-wlad',tip:''},
+  {ar:'البنت',la:'l-bent',en:'Daughter / girl',fr:'La fille',ex:'pl: l-bnat',tip:''},
+  {ar:'الأخ',la:'l-5u',en:'Brother',fr:'Le frère',ex:'5oya = mon frère',tip:''},
+  {ar:'الأخت',la:'l-5t',en:'Sister',fr:'La sœur',ex:'5ty = ma sœur',tip:''},
+  {ar:'الزوج / الزوجة',la:'z-zwj / z-zwja',en:'Husband / Wife',fr:'Le mari / La femme',ex:'',tip:''},
+  {ar:'الجد / الجدة',la:'j-jdd / j-jdda',en:'Grandfather / Grandmother',fr:'Grand-père / Grand-mère',ex:'',tip:''},
+  {ar:'الخال / الخالة',la:'l-5al / l-5ala',en:'Uncle / Aunt (maternal)',fr:'Oncle / Tante (mère)',ex:'',tip:''},
+  {ar:'العم / العمة',la:'l-3mm / l-3mma',en:'Uncle / Aunt (paternal)',fr:'Oncle / Tante (père)',ex:'',tip:''},
+  {ar:'ابن العم',la:'bn l-3mm',en:'Cousin (paternal m)',fr:'Cousin paternel',ex:'',tip:''},
+  {ar:'الصاحب / الصاحبة',la:'s-sa7b / s-sa7ba',en:'Close friend (m/f)',fr:'Ami(e) proche',ex:'',tip:''},
+  {ar:'الصديق',la:'s-sdiq',en:'Friend',fr:'L\'ami',ex:'',tip:''},
+  {ar:'الجار / الجيران',la:'j-jar / j-jiran',en:'Neighbor / neighbors',fr:'Le voisin / les voisins',ex:'',tip:''},
+  {ar:'المعرفة',la:'l-m3rfa',en:'Acquaintance',fr:'La connaissance',ex:'',tip:''},
+],
+daily:[
+  {ar:'واخا',la:'Wakha',en:'OK / alright',fr:'D\'accord',ex:'واخا، غادي نجي',tip:'Most used Darija word!'},
+  {ar:'مزيان',la:'Mzyan',en:'Good / nice',fr:'Bien / bon',ex:'هاد الأكل مزيان',tip:'mzyana = fem form'},
+  {ar:'بزاف',la:'Bzzaf',en:'A lot / very',fr:'Beaucoup / très',ex:'كنحبك بزاف',tip:''},
+  {ar:'شوية',la:'Chwiya',en:'A little',fr:'Un peu',ex:'كتكلم دارجة شوية',tip:''},
+  {ar:'دابا',la:'Daba',en:'Now / right away',fr:'Maintenant',ex:'جي دابا',tip:''},
+  {ar:'من بعد',la:'Men b3d',en:'Later / afterwards',fr:'Après',ex:'',tip:''},
+  {ar:'بكري',la:'Bekri',en:'Early / before',fr:'Tôt / avant',ex:'',tip:''},
+  {ar:'يعني',la:'Y3ni',en:'That is / I mean',fr:'C\'est-à-dire',ex:'',tip:'Used constantly'},
+  {ar:'والو',la:'Walu',en:'Nothing',fr:'Rien',ex:'ما عندي والو',tip:'Very Moroccan'},
+  {ar:'صافي',la:'Safi',en:'Done / that\'s it',fr:'C\'est bon / terminé',ex:'صافي، مشيت',tip:''},
+  {ar:'بالاك',la:'Balak',en:'Watch out!',fr:'Attention!',ex:'',tip:''},
+  {ar:'ماشي',la:'Machi',en:'Not / no (adj)',fr:'Pas / non',ex:'ماشي مزيان',tip:''},
+  {ar:'الدار',la:'d-dar',en:'Home / house',fr:'La maison',ex:'أنا فالدار',tip:''},
+  {ar:'الزنقة',la:'z-zn9a',en:'Street / alley',fr:'La rue',ex:'',tip:''},
+  {ar:'الحومة',la:'l-7uma',en:'Neighborhood',fr:'Le quartier',ex:'',tip:''},
+  {ar:'الدكان',la:'d-dukkan',en:'Shop',fr:'Le magasin',ex:'',tip:''},
+  {ar:'الحانوت',la:'l-7nut',en:'Corner store',fr:'L\'épicerie',ex:'',tip:''},
+  {ar:'السوق',la:'s-su9',en:'Market / souk',fr:'Le marché',ex:'مشيت للسوق',tip:''},
+  {ar:'المدينة',la:'l-mdina',en:'City / medina',fr:'La ville / médina',ex:'',tip:''},
+  {ar:'الطريق',la:'t-tri9',en:'Road / path',fr:'La route',ex:'',tip:''},
+  {ar:'السيارة',la:'s-siyara',en:'Car',fr:'La voiture',ex:'',tip:''},
+  {ar:'الطوبيس',la:'t-tubis',en:'Bus',fr:'Le bus',ex:'',tip:''},
+  {ar:'الفلوس / الدراهم',la:'l-flus / d-drahem',en:'Money / Dirhams',fr:'L\'argent / les dirhams',ex:'',tip:''},
+  {ar:'الخدمة',la:'l-5edma',en:'Work / job',fr:'Le travail',ex:'مشيت للخدمة',tip:''},
+  {ar:'العطلة',la:'l-3otla',en:'Vacation / day off',fr:'Les vacances / congé',ex:'',tip:''},
+  {ar:'الصحة',la:'s-s77a',en:'Health',fr:'La santé',ex:'بالصحة! = santé!',tip:''},
+  {ar:'الله يعطيك الصحة',la:'Allah y3tik s-s77a',fr:'Bonne santé',en:'Praise for your work',ex:'',tip:'Said to someone who\'s been working'},
+  {ar:'الهواء',la:'l-hawa',en:'Air / wind',fr:'L\'air / le vent',ex:'',tip:''},
+  {ar:'الشمس / القمر',la:'ch-chms / l-9mr',en:'Sun / Moon',fr:'Le soleil / la lune',ex:'',tip:''},
+  {ar:'الوقت',la:'l-we9t',en:'Time',fr:'Le temps',ex:'ما عندي وقت = je n\'ai pas le temps',tip:''},
+],
+verbs:[
+  {ar:'مشى / كيمشي',la:'mcha / kay-mchi',en:'Go',fr:'Aller',ex:'واش kat-mchi للمدرسة؟',tip:''},
+  {ar:'جاء / كيجي',la:'ja / kay-ji',en:'Come',fr:'Venir',ex:'',tip:''},
+  {ar:'كل / كياكل',la:'kla / kay-akul',en:'Eat',fr:'Manger',ex:'',tip:''},
+  {ar:'شرب / كيشرب',la:'chrb / kay-chrb',en:'Drink',fr:'Boire',ex:'',tip:''},
+  {ar:'تكلم / كيتكلم',la:'tkllm / kay-tkllm',en:'Speak',fr:'Parler',ex:'',tip:''},
+  {ar:'فهم / كيفهم',la:'fhm / kay-fhm',en:'Understand',fr:'Comprendre',ex:'',tip:''},
+  {ar:'عرف / كيعرف',la:'3rf / kay-3rf',en:'Know',fr:'Savoir',ex:'',tip:''},
+  {ar:'بغى / كيبغي',la:'b9a / kay-b9i',en:'Want',fr:'Vouloir',ex:'',tip:''},
+  {ar:'قرأ / كيقرا',la:'9ra / kay-9ra',en:'Read',fr:'Lire',ex:'',tip:''},
+  {ar:'كتب / كيكتب',la:'ktb / kay-ktb',en:'Write',fr:'Écrire',ex:'',tip:''},
+  {ar:'شاف / كيشوف',la:'chaf / kay-chuf',en:'See',fr:'Voir',ex:'',tip:''},
+  {ar:'سمع / كيسمع',la:'sm3 / kay-sm3',en:'Hear',fr:'Entendre',ex:'',tip:''},
+  {ar:'حب / كيحب',la:'7bb / kay-7bb',en:'Love',fr:'Aimer',ex:'الله كيحبنا',tip:''},
+  {ar:'قال / كيقول',la:'9al / kay-9ul',en:'Say',fr:'Dire',ex:'الكتاب كيقول…',tip:'Very useful'},
+  {ar:'دخل / كيدخل',la:'d5l / kay-d5l',en:'Enter',fr:'Entrer',ex:'',tip:''},
+  {ar:'خرج / كيخرج',la:'5rj / kay-5rj',en:'Go out',fr:'Sortir',ex:'',tip:''},
+  {ar:'جلس / كيجلس',la:'jls / kay-jls',en:'Sit',fr:'S\'asseoir',ex:'',tip:''},
+  {ar:'طلب / كيطلب',la:'tlb / kay-tlb',en:'Ask / request',fr:'Demander',ex:'',tip:''},
+  {ar:'شرى / كيشري',la:'chra / kay-chri',en:'Buy',fr:'Acheter',ex:'',tip:''},
+  {ar:'باع / كيبيع',la:'ba3 / kay-bi3',en:'Sell',fr:'Vendre',ex:'',tip:''},
+  {ar:'وجد / كيلقى',la:'wjd / kay-l9a',en:'Find',fr:'Trouver',ex:'',tip:''},
+  {ar:'عطى / كيعطي',la:'3ta / kay-3ti',en:'Give',fr:'Donner',ex:'',tip:''},
+  {ar:'خذ / كياخد',la:'5d / kay-a5d',en:'Take',fr:'Prendre',ex:'',tip:''},
+  {ar:'بدل / كيبدل',la:'bdl / kay-bdl',en:'Change',fr:'Changer',ex:'',tip:''},
+  {ar:'رجع / كيرجع',la:'rj3 / kay-rj3',en:'Return / come back',fr:'Revenir / retourner',ex:'',tip:''},
+  {ar:'وقف / كيوقف',la:'wqf / kay-wqf',en:'Stop / stand',fr:'S\'arrêter',ex:'',tip:''},
+  {ar:'نعس / كينعس',la:'n3s / kay-n3s',en:'Sleep',fr:'Dormir',ex:'',tip:''},
+  {ar:'قام / كيقوم',la:'9am / kay-9um',en:'Get up / wake up',fr:'Se lever',ex:'',tip:''},
+  {ar:'صلى / كيصلي',la:'slla / kay-slli',en:'Pray',fr:'Prier',ex:'',tip:''},
+  {ar:'تعلم / كيتعلم',la:'t3llm / kay-t3llm',en:'Learn',fr:'Apprendre',ex:'كيتعلم الدارجة',tip:''},
+],
+nums:[
+  {ar:'واحد',la:'wa7d',en:'1',fr:'Un',ex:'',tip:''},
+  {ar:'جوج',la:'juj',en:'2',fr:'Deux',ex:'',tip:''},
+  {ar:'تلاتة',la:'tlata',en:'3',fr:'Trois',ex:'',tip:''},
+  {ar:'ربعة',la:'rb3a',en:'4',fr:'Quatre',ex:'',tip:''},
+  {ar:'خمسة',la:'5emsa',en:'5',fr:'Cinq',ex:'',tip:''},
+  {ar:'ستة',la:'stta',en:'6',fr:'Six',ex:'',tip:''},
+  {ar:'سبعة',la:'sb3a',en:'7',fr:'Sept',ex:'',tip:''},
+  {ar:'تمنية',la:'tmanya',en:'8',fr:'Huit',ex:'',tip:''},
+  {ar:'تسعود',la:'ts3ud',en:'9',fr:'Neuf',ex:'',tip:''},
+  {ar:'عشرة',la:'3chra',en:'10',fr:'Dix',ex:'',tip:''},
+  {ar:'عشرين',la:'3chrin',en:'20',fr:'Vingt',ex:'',tip:''},
+  {ar:'تلاتين',la:'tlatin',en:'30',fr:'Trente',ex:'',tip:''},
+  {ar:'ميا',la:'miya',en:'100',fr:'Cent',ex:'',tip:''},
+  {ar:'ألف',la:'alf',en:'1000',fr:'Mille',ex:'',tip:''},
+  {ar:'الصباح',la:'s-sba7',en:'Morning',fr:'Matin',ex:'',tip:''},
+  {ar:'نص النهار',la:'ness n-nhar',en:'Midday / noon',fr:'Midi',ex:'',tip:''},
+  {ar:'المساء',la:'l-msa',en:'Evening',fr:'Soir',ex:'',tip:''},
+  {ar:'الليل',la:'l-lil',en:'Night',fr:'Nuit',ex:'',tip:''},
+  {ar:'اليوم',la:'l-yum',en:'Today',fr:'Aujourd\'hui',ex:'',tip:''},
+  {ar:'غدا',la:'ghedda',en:'Tomorrow',fr:'Demain',ex:'',tip:''},
+  {ar:'لبارح',la:'l-bare7',en:'Yesterday',fr:'Hier',ex:'',tip:''},
+  {ar:'الأسبوع',la:'l-isbuc',en:'Week',fr:'Semaine',ex:'',tip:''},
+  {ar:'الشهر',la:'ch-chr',en:'Month',fr:'Mois',ex:'',tip:''},
+  {ar:'العام',la:'l-3am',en:'Year',fr:'Année',ex:'',tip:''},
+  {ar:'الجمعة',la:'j-jm3a',en:'Friday',fr:'Vendredi',ex:'',tip:'Day of prayer'},
+  {ar:'الأحد',la:'l-7dd',en:'Sunday',fr:'Dimanche',ex:'',tip:''},
+],
+food:[
+  {ar:'الأتاي',la:'l-atay',en:'Mint tea',fr:'Thé à la menthe',ex:'نشربو أتاي؟',tip:'Sacred Moroccan ritual'},
+  {ar:'الخبز المغربي',la:'l-5ubz',en:'Moroccan bread',fr:'Pain marocain',ex:'',tip:'Round flatbread'},
+  {ar:'الكسكس',la:'l-ksksu',en:'Couscous',fr:'Couscous',ex:'',tip:'Friday tradition'},
+  {ar:'الطجين',la:'t-tjin',en:'Tajine',fr:'Tajine',ex:'',tip:'Iconic slow stew'},
+  {ar:'الحريرة',la:'l-7rira',en:'Harira soup',fr:'Harira',ex:'',tip:'Ramadan staple'},
+  {ar:'البسطيلة',la:'l-bastila',en:'Bastilla',fr:'Bastilla',ex:'',tip:'Sweet-savory pastry'},
+  {ar:'المشوي',la:'l-mechwi',en:'Grilled meat',fr:'Viande grillée',ex:'',tip:''},
+  {ar:'الكفتة',la:'l-kafta',en:'Kefta',fr:'Kefta (viande hachée)',ex:'',tip:''},
+  {ar:'اللحم',la:'l-l7em',en:'Meat',fr:'Viande',ex:'',tip:''},
+  {ar:'الفرخة',la:'l-fer5a',en:'Chicken',fr:'Poulet',ex:'',tip:''},
+  {ar:'الحوت',la:'l-7ut',en:'Fish',fr:'Poisson',ex:'',tip:''},
+  {ar:'الخضرة',la:'l-5odra',en:'Vegetables',fr:'Légumes',ex:'',tip:''},
+  {ar:'الطماطم',la:'t-tmatm',en:'Tomatoes',fr:'Tomates',ex:'',tip:''},
+  {ar:'البطاطا',la:'l-btata',en:'Potatoes',fr:'Pommes de terre',ex:'',tip:''},
+  {ar:'الزيتون',la:'z-zitun',en:'Olives',fr:'Olives',ex:'',tip:''},
+  {ar:'الحمص',la:'l-7ammus',en:'Chickpeas',fr:'Pois chiches',ex:'',tip:''},
+  {ar:'الثوم / البصل',la:'t-tum / l-basla',en:'Garlic / Onion',fr:'Ail / Oignon',ex:'',tip:''},
+  {ar:'الكمون',la:'l-kammun',en:'Cumin',fr:'Cumin',ex:'',tip:'In almost everything'},
+  {ar:'الزعفران',la:'z-z3fran',en:'Saffron',fr:'Safran',ex:'',tip:'Premium Moroccan spice'},
+  {ar:'الماء',la:'l-ma',en:'Water',fr:'Eau',ex:'عطيني ما عفاك',tip:''},
+  {ar:'العصير',la:'l-3sir',en:'Juice',fr:'Jus',ex:'',tip:''},
+  {ar:'الحليب',la:'l-7lib',en:'Milk',fr:'Lait',ex:'',tip:''},
+  {ar:'الزبدة',la:'z-zbda',en:'Butter',fr:'Beurre',ex:'',tip:''},
+  {ar:'العسل',la:'l-3sl',en:'Honey',fr:'Miel',ex:'',tip:''},
+  {ar:'السكر',la:'s-skkar',en:'Sugar',fr:'Sucre',ex:'بلا سكر عفاك',tip:''},
+  {ar:'المنعنع',la:'l-men3na3',en:'Mint',fr:'Menthe',ex:'',tip:'Key for Moroccan tea'},
+  {ar:'الشاي الأخضر',la:'ch-chay l-a5dar',en:'Green tea',fr:'Thé vert',ex:'',tip:'Base of Moroccan tea'},
+  {ar:'الرغيف',la:'r-rghif',en:'Msemen (square pancake)',fr:'Crêpe carrée marocaine',ex:'',tip:'Breakfast staple'},
+  {ar:'البريوات',la:'l-briwat',en:'Briouat (fried pastry)',fr:'Briouat (pâte frite)',ex:'',tip:''},
+  {ar:'الشباكية',la:'ch-chbakiyya',en:'Chebakia (sesame sweet)',fr:'Chebakia',ex:'',tip:'Ramadan sweet'},
+],
+gram:[
+  {ar:'كن + فعل (أنا)',la:'kn + v (ana)',en:'I + verb (present)',fr:'Je + verbe (présent)',ex:'kn-tkallm = je parle',tip:''},
+  {ar:'كت + فعل (نتا)',la:'kat + v (nta)',en:'You (m) + verb',fr:'Tu (m) + verbe',ex:'kat-fhm = tu comprends',tip:''},
+  {ar:'كي + فعل (هو)',la:'kay + v (huwa)',en:'He + verb',fr:'Il + verbe',ex:'kay-mchi = il va',tip:''},
+  {ar:'كت + فعل (هي)',la:'kat + v (hiya)',en:'She + verb',fr:'Elle + verbe',ex:'kat-kla = elle mange',tip:''},
+  {ar:'كن + فعل + و (حنا)',la:'kn + v + u (7na)',en:'We + verb',fr:'Nous + verbe',ex:'kn-tkallimu',tip:''},
+  {ar:'كي + فعل + و (هوما)',la:'kay + v + u (huma)',en:'They + verb',fr:'Ils + verbe',ex:'kay-mchiw = ils vont',tip:''},
+  {ar:'ما…ش',la:'ma…ch',en:'Negation wrapper',fr:'Négation',ex:'ma fhemtch = je n\'ai pas compris',tip:'Wrap verb with ma + ch'},
+  {ar:'واش + جملة',la:'wach + sentence',en:'Question marker',fr:'Est-ce que…?',ex:'wach kat-fhm?',tip:''},
+  {ar:'ديالي / ديالك / ديالو',la:'dyali / dyalek / dyalu',en:'Mine / yours / his',fr:'À moi / toi / lui',ex:'l-ktab dyali = mon livre',tip:'Possessive'},
+  {ar:'عندي / عندك / عندو',la:'3ndi / 3ndek / 3ndu',en:'I have / you have / he has',fr:'J\'ai / tu as / il a',ex:'3ndi su2al',tip:''},
+  {ar:'كاين / كاينة',la:'Kayen / kayna',en:'There is (m/f)',fr:'Il y a (m/f)',ex:'kayen chi 7aja = il y a quelque chose',tip:''},
+  {ar:'خاصك',la:'5assak',en:'You must',fr:'Tu dois',ex:'5assak tmchi = tu dois y aller',tip:'Very useful modal'},
+  {ar:'غادي + فعل',la:'ghadi + verb',en:'Going to (future)',fr:'Aller + infinitif (futur)',ex:'ghadi nmchi = je vais y aller',tip:''},
+  {ar:'كان + فعل (ماضي)',la:'kan + verb (past)',en:'Was / used to (past)',fr:'Imparfait',ex:'kan kay-mchi = il allait',tip:''},
+  {ar:'إلا + فعل',la:'ila + verb',en:'If + verb',fr:'Si + verbe',ex:'ila mchiti = si tu y vas',tip:'Conditional'},
+  {ar:'قبل ما / من بعد ما',la:'9bl ma / men b3d ma',en:'Before / after',fr:'Avant que / après que',ex:'',tip:''},
+  {ar:'حتى',la:'7atta',en:'Even / until / also',fr:'Même / jusqu\'à',ex:'',tip:'Multifunctional'},
+  {ar:'بما أن',la:'bma ann',en:'Given that / since',fr:'Étant donné que',ex:'',tip:'Formal connector'},
+],
+culture:[
+  {ar:'الحمد لله',la:'L7amdullah',en:'Praise God / thank God',fr:'Dieu merci',ex:'Used after meals, when asked how you are',tip:'Most common Moroccan expression'},
+  {ar:'إن شاء الله',la:'Inchallah',en:'God willing',fr:'Si Dieu le veut',ex:'غدا، إن شاء الله',tip:'Never make plans without this!'},
+  {ar:'سبحان الله',la:'Sub7an Allah',en:'Glory to God',fr:'Gloire à Dieu',ex:'',tip:'Expression of wonder'},
+  {ar:'ماشاء الله',la:'Mcha Allah',en:'God willed it / how wonderful',fr:'Que Dieu veuille',ex:'',tip:'Said for good things'},
+  {ar:'يعطيك الصحة',la:'Y3tik s-s77a',en:'May God give you health',fr:'Bonne santé / bravo',ex:'',tip:'Said to someone working hard'},
+  {ar:'الله يسلمك',la:'Allah ysalmek',en:'God protect you',fr:'Que Dieu te protège',ex:'',tip:'Polite reply to a compliment'},
+  {ar:'الله يرحمو',la:'Allah yar7mu',en:'God have mercy on him',fr:'Que Dieu ait pitié de lui',ex:'',tip:'Said of the deceased'},
+  {ar:'بالتوفيق',la:'B-ttwfi9',en:'Good luck!',fr:'Bonne chance!',ex:'',tip:''},
+  {ar:'مبروك',la:'Mbruk',en:'Congratulations!',fr:'Félicitations!',ex:'مبروك عليك!',tip:''},
+  {ar:'عيد مبروك',la:'3id mbruk',en:'Happy celebration!',fr:'Joyeuse fête!',ex:'',tip:''},
+  {ar:'يعطيك ألف عافية',la:'Y3tik alf 3afiya',en:'A thousand thanks',fr:'Mille fois merci (lit.)',ex:'',tip:'Warm expression of gratitude'},
+  {ar:'الضيافة',la:'d-dyafa',en:'Hospitality',fr:'L\'hospitalité',ex:'',tip:'Core Moroccan value'},
+  {ar:'العزيمة',la:'l-3azima',en:'Meal invitation',fr:'Invitation à manger',ex:'',tip:'Being invited for a meal'},
+  {ar:'العيب',la:'l-3ib',en:'Shame / taboo',fr:'La honte / c\'est mal',ex:'',tip:'Cultural marker'},
+  {ar:'الحشومة',la:'l-7chouma',en:'Shameful',fr:'C\'est honteux',ex:'',tip:''},
+  {ar:'المروا',la:'l-mrwa',en:'Honor / virility',fr:'L\'honneur / la virilité',ex:'',tip:'Important social concept'},
+  {ar:'الحشمة',la:'l-7chma',en:'Modesty',fr:'La pudeur / la modestie',ex:'',tip:''},
+  {ar:'كليت مزيان',la:'Klit mzyan',en:'I ate well (compliment)',fr:'J\'ai bien mangé',ex:'',tip:'Say after a meal — very polite'},
+  {ar:'تبارك الله',la:'Tbarak Allah',en:'God bless / how wonderful',fr:'Que Dieu bénisse',ex:'',tip:'For something impressive'},
+],
+modern:[
+  {ar:'الهاتف / التيليفون',la:'l-hatif / t-tilifun',en:'Phone',fr:'Téléphone',ex:'عطيني نمرة ديالك',tip:''},
+  {ar:'الأنترنيت',la:'l-internit',en:'Internet',fr:'Internet',ex:'',tip:''},
+  {ar:'الرسالة',la:'r-risala',en:'Message / letter',fr:'Message / lettre',ex:'',tip:''},
+  {ar:'الفيديو',la:'l-video',en:'Video',fr:'Vidéo',ex:'خصك تشوف هاد الفيديو',tip:''},
+  {ar:'التلفزة',la:'t-tlfaza',en:'Television',fr:'Télévision',ex:'',tip:''},
+  {ar:'الكومبيوتر',la:'l-kumbyutr',en:'Computer',fr:'Ordinateur',ex:'',tip:''},
+  {ar:'الطاكسي',la:'t-taksi',en:'Taxi',fr:'Taxi',ex:'',tip:''},
+  {ar:'الدكتور',la:'d-dktur',en:'Doctor',fr:'Médecin',ex:'',tip:''},
+  {ar:'المستشفى',la:'l-mustchfa',en:'Hospital',fr:'Hôpital',ex:'',tip:''},
+  {ar:'الصيدلية',la:'s-sidliya',en:'Pharmacy',fr:'Pharmacie',ex:'',tip:''},
+  {ar:'الشركة',la:'ch-chirka',en:'Company / firm',fr:'La société',ex:'',tip:''},
+  {ar:'المدرسة',la:'l-mdrasa',en:'School',fr:'École',ex:'',tip:''},
+  {ar:'الجامعة',la:'j-jami3a',en:'University',fr:'Université',ex:'',tip:''},
+  {ar:'المسجد',la:'l-msjid',en:'Mosque',fr:'Mosquée',ex:'',tip:''},
+  {ar:'الكنيسة',la:'l-kni7sa',en:'Church',fr:'Église',ex:'',tip:''},
+  {ar:'القرآن',la:'l-9uran',en:'The Quran',fr:'Le Coran',ex:'',tip:''},
+  {ar:'المطار',la:'l-mtar',en:'Airport',fr:'Aéroport',ex:'',tip:''},
+  {ar:'المحطة',la:'l-m7atta',en:'Train station',fr:'Gare',ex:'',tip:''},
+  {ar:'الفندق',la:'l-fndu9',en:'Hotel',fr:'Hôtel',ex:'',tip:''},
+  {ar:'الحمام',la:'l-hammam',en:'Moroccan baths',fr:'Hammam',ex:'',tip:'Social + cleansing tradition'},
+]};
+
+// FLASH DECKS (10)
+const DECKS={
+  greet:V.greet, spirit:V.spirit, family:V.family,
+  daily:V.daily.slice(0,22), verbs:V.verbs.slice(0,20),
+  nums:V.nums, food:V.food.slice(0,20), gram:V.gram,
+  bro:[
+    {ar:'الإيمان الحقيقي طريقك للسعادة',la:'l-iman l-7aqiqi triq-k ls-s3ada',en:'True faith — your path to happiness',fr:'La vraie foi — ton chemin vers le bonheur',ex:'Brochure title',tip:''},
+    {ar:'بركات دايمة من الله اللي كيحبنا',la:'barakat dayma men Allah lli kay7abbna',en:'Lasting blessings from God who loves us',fr:'Bénédictions durables de Dieu qui nous aime',ex:'Brochure title',tip:''},
+    {ar:'سر العيلات الفرحانين',la:'Sirr l-3aylat l-far7anin',en:'Secret of happy families',fr:'Le secret des familles heureuses',ex:'Brochure title',tip:''},
+    {ar:'بشارة من الله',la:'Bchara men Allah',en:'Good news from God',fr:'Bonne nouvelle de Dieu',ex:'',tip:''},
+    {ar:'شكون يدير اللي بغى يهوه؟',la:'Chkun yddir lli b9a Yahwe?',en:'Who does what Jehovah wants?',fr:'Qui accomplit ce que Jéhovah veut?',ex:'',tip:''},
+    {ar:'الله كيحبنا بزاف',la:'Allah kay7abbna bzzaf',en:'God loves us greatly',fr:'Dieu nous aime beaucoup',ex:'',tip:''},
+    {ar:'فاش كاين السلام الحقيقي؟',la:'Fach kayn s-salam l7aqiqi?',en:'Where is true peace found?',fr:'Où se trouve la vraie paix?',ex:'',tip:''},
+    {ar:'الحياة الأبدية ممكن',la:'l-7yat l-abadiyya mmkna',en:'Eternal life is possible',fr:'La vie éternelle est possible',ex:'',tip:''},
+    {ar:'يهوه كيبغي السعادة ديالنا',la:'Yahwe kay-b9i s-s3ada dyalna',en:'Jehovah wants our happiness',fr:'Jéhovah veut notre bonheur',ex:'',tip:''},
+    {ar:'الكتاب المقدس كيقول',la:'l-ktab l-mqaddes kay9ul',en:'The Bible says',fr:'La Bible dit',ex:'',tip:'Essential for preaching'},
+    {ar:'هاد البروشور هو هدية ليك',la:'Had l-brochur huwa hdiyya lik',en:'This brochure is a gift for you',fr:'Cette brochure est un cadeau pour toi',ex:'',tip:''},
+    {ar:'واش عندك وقت شوية؟',la:'Wach 3ndek we9t chwiya?',en:'Do you have a moment?',fr:'Tu as un moment?',ex:'',tip:''},
+    {ar:'هاد الآية مهمة بزاف',la:'Had l-aya muhimma bzzaf',en:'This verse is very important',fr:'Ce verset est très important',ex:'',tip:''},
+    {ar:'واش سمعتي علاش خلق الله الناس؟',la:'Wach sm3ti 3lach 5la9 Allah n-nas?',en:'Have you heard why God created people?',fr:'As-tu entendu pourquoi Dieu a créé les hommes?',ex:'',tip:''},
+  ],
+  culture:V.culture,
+};
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  LEVELS & STATE                                      ║
+// ╚══════════════════════════════════════════════════════╝
+const LVS=[
+  {l:'A1 Beginner',x:0},{l:'A1 Elementary',x:80},{l:'A2 Pre-Intermediate',x:200},
+  {l:'A2 Intermediate',x:380},{l:'B1 Threshold',x:600},{l:'B1 Conversational',x:900},
+  {l:'B1+ Advanced',x:1300},{l:'B2 Fluent',x:1900},{l:'B2+ Near-Native',x:2700},
+];
+function getLv(){for(let i=LVS.length-1;i>=0;i--)if(ST.xp>=LVS[i].x)return i;return 0;}
+
+let ST=JSON.parse(localStorage.getItem('dfl4')||'null')||{xp:0,streak:1,done:[],fCards:0,cStr:0,fStr:0};
+function save(){localStorage.setItem('dfl4',JSON.stringify(ST));}
+
+// Flash
+let deck=[],di=0,flipped=false,sGot=0,sAg=0,sSt=0;
+// Coach
+let cMode='free',cHist=[],cLoad=false;
+// Vocab
+let vCat='greet',vQ='';
+// Lesson
+let curL=null;
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  NAVIGATION                                          ║
+// ╚══════════════════════════════════════════════════════╝
+function nav(id){
+  document.querySelectorAll('.scr').forEach(s=>{
+    if(s.id===id){s.classList.remove('out');requestAnimationFrame(()=>s.classList.add('on'));}
+    else if(s.classList.contains('on')){
+      s.classList.remove('on');s.classList.add('out');
+      setTimeout(()=>s.classList.remove('out'),280);
+    }
+  });
+}
+function sNav(b){document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));if(b)b.classList.add('on');}
+function goHome(b){nav('sHome');sNav(b||document.getElementById('nb0'));rHome();}
+function goFlash(){nav('sFlash');resetFS();loadDeck();}
+function goVocab(){nav('sVocab');rVocab();}
+function goCoach(mode){if(mode)setMode(mode,null);nav('sCoach');}
+function goContinue(){
+  const next=LESSONS.find(l=>!ST.done.includes(l.id));
+  if(next)openLesson(next);else goFlash();
+}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  HOME                                                ║
+// ╚══════════════════════════════════════════════════════╝
+function rHome(){
+  const lv=getLv(),nxt=LVS[lv+1]||LVS[lv];
+  const lvXP=ST.xp-LVS[lv].x,nxtXP=nxt.x-LVS[lv].x;
+  const pct=lv===LVS.length-1?100:Math.min(100,Math.round(lvXP/nxtXP*100));
+  const done=ST.done.length,total=LESSONS.length;
+
+  document.getElementById('sXP').textContent=ST.xp;
+  document.getElementById('sDone').textContent=done;
+  document.getElementById('sCards').textContent=ST.fCards||0;
+  document.getElementById('dailyStreak').textContent=ST.streak;
+  document.getElementById('dailySub').textContent=done===total?'🎉 All lessons complete!':
+    `Next: ${LESSONS.find(l=>!ST.done.includes(l.id))?.t||'Practice'}`;
+  document.getElementById('lpFill').style.width=pct+'%';
+  document.getElementById('lpLabel').textContent='Level '+(lv+1)+' · '+LVS[lv].l;
+  document.getElementById('lpVal').textContent=ST.xp+' / '+nxt.x+' XP';
+  document.getElementById('lpSub').textContent=pct+'% to next level';
+  document.getElementById('lvText').textContent=LVS[lv].l.split(' ')[0];
+
+  const ll=document.getElementById('llist');
+  ll.innerHTML='';
+  const frag=document.createDocumentFragment();
+  LESSONS.forEach((l,i)=>{
+    const isDone=ST.done.includes(l.id);
+    const isLocked=i>0&&!ST.done.includes(LESSONS[i-1].id);
+    const d=document.createElement('div');
+    d.className='lcard'+(isDone?' done':'')+(isLocked?' locked':'');
+    d.innerHTML=`<div class="lic ${l.c}">${l.i}</div>
+      <div class="li"><div class="lt">${l.t}</div><div class="ls">${l.lv} · +${l.xp} XP</div>
+      <span class="ltag ${isDone?'td':isLocked?'tl':'tn'}">${isDone?'✓ Done':isLocked?'🔒 Locked':'▶ Start'}</span></div>
+      <div class="la">${isLocked?'🔒':'›'}</div>`;
+    if(!isLocked)d.onclick=()=>openLesson(l);
+    frag.appendChild(d);
+  });
+  ll.appendChild(frag);
+}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  LESSONS                                             ║
+// ╚══════════════════════════════════════════════════════╝
+function openLesson(l){
+  curL=l;
+  document.getElementById('lTitle').textContent=l.t;
+  document.getElementById('lChip').textContent=l.lv;
+  document.getElementById('lProg').style.width='0%';
+  const body=document.getElementById('lbody');
+  const frag=document.createDocumentFragment();
+  l.d.forEach(block=>{
+    const el=document.createElement('div');
+    if(block.k==='intro'){
+      el.className='intro';el.textContent=block.v;
+    }
+    else if(block.k==='ph'){
+      const h=document.createElement('div');h.className='stitle';h.textContent='📌 '+block.title;
+      frag.appendChild(h);
+      block.rows.forEach(p=>{
+        const c=document.createElement('div');c.className='pc';
+        c.innerHTML=`<div class="par">${p.ar}</div><div class="plat">${p.la}</div>
+          <div class="pfr">${p.fr}</div>${p.n?`<div class="pnote">💡 ${p.n}</div>`:''}`;
+        frag.appendChild(c);
+      });
+      return;
+    }
+    else if(block.k==='ex'){
+      const h=document.createElement('div');h.className='stitle';h.textContent='✏️ Practice';
+      frag.appendChild(h);
+      const pid='p'+Math.random().toString(36).slice(2,8);
+      const ansStr=block.ans.join('|');
+      const hint=block.h||'';
+      el.className='pbox';
+      el.innerHTML=`<div class="pq">${block.q}</div>
+        <input class="pin" id="pi${pid}" placeholder="Your answer…" autocomplete="off" data-att="0"
+          onkeydown="if(event.key==='Enter')chkP('${pid}','${ansStr}','${hint.replace(/'/g,"\\'")}')"
+          style="-webkit-user-select:text;user-select:text">
+        <button class="pcheck" onclick="chkP('${pid}','${ansStr}','${hint.replace(/'/g,"\\'")}')" type="button">Check ✓</button>
+        <div class="pres" id="pr${pid}"></div>`;
+    }
+    frag.appendChild(el);
+  });
+  body.innerHTML='';
+  body.appendChild(frag);
+  body.addEventListener('scroll',()=>{
+    const p=Math.min(100,Math.round(body.scrollTop/(body.scrollHeight-body.clientHeight+1)*100));
+    document.getElementById('lProg').style.width=p+'%';
+  },{passive:true});
+  nav('sLesson');
+}
+
+function chkP(pid,ansStr,hint){
+  const inp=document.getElementById('pi'+pid);
+  const res=document.getElementById('pr'+pid);
+  const val=inp.value.trim().toLowerCase();
+  if(!val)return;
+  const att=parseInt(inp.dataset.att||'0');
+  const ok=ansStr.split('|').map(a=>a.trim().toLowerCase()).some(a=>val.includes(a)||a.includes(val));
+  if(ok){
+    const xpE=att===0?10:att===1?5:0;
+    res.className='pres ok';
+    res.textContent='✅ Correct!'+( hint?' — '+hint:'')+( xpE>0?' (+'+xpE+' XP)':'');
+    if(xpE>0)award(xpE,`✏️ +${xpE} XP${att===0?' (first try!)':''}`);
+    inp.disabled=true;
+  }else{
+    inp.dataset.att=att+1;const left=1-att;
+    res.className='pres ko';
+    res.textContent=left>0?`❌ Try again (${left} left)`:`❌ Answer: ${hint}`;
+    if(left<=0)inp.disabled=true;
+  }
+}
+
+function doneLesson(){
+  if(!curL)return;
+  if(!ST.done.includes(curL.id)){
+    ST.done.push(curL.id);save();
+    award(curL.xp,`🏆 +${curL.xp} XP — Lesson complete!`);
+  }
+  rHome();goHome();
+}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  FLASHCARDS                                          ║
+// ╚══════════════════════════════════════════════════════╝
+function resetFS(){sGot=0;sAg=0;sSt=0;uFS();}
+function uFS(){
+  document.getElementById('fGot').textContent=sGot;
+  document.getElementById('fAg').textContent=sAg;
+  document.getElementById('fSt').textContent=sSt;
+}
+function loadDeck(){
+  const k=document.getElementById('fsel').value;
+  deck=[...(DECKS[k]||[])].sort(()=>Math.random()-.5);
+  di=0;flipped=false;showCard();
+}
+function showCard(){
+  if(!deck.length)return;
+  const c=deck[di];
+  document.getElementById('cAr').textContent=c.ar;
+  document.getElementById('cLat').textContent=c.la;
+  document.getElementById('cMean').textContent=c.en;
+  document.getElementById('cFr').textContent=c.fr;
+  document.getElementById('cEx').textContent=c.ex||c.tip||'';
+  document.getElementById('inner').classList.remove('flip');
+  const fb=document.getElementById('fbtns');fb.style.opacity='0';fb.style.pointerEvents='none';
+  flipped=false;
+  const pct=di/deck.length*100;
+  document.getElementById('fProg').style.width=pct+'%';
+  document.getElementById('fChip').textContent=(di+1)+'/'+deck.length;
+}
+function flipCard(){
+  if(flipped)return;
+  document.getElementById('inner').classList.add('flip');flipped=true;
+  setTimeout(()=>{const f=document.getElementById('fbtns');f.style.opacity='1';f.style.pointerEvents='all';},320);
+}
+function rate(knew){
+  if(knew){
+    sSt++;sGot++;ST.fCards=(ST.fCards||0)+1;
+    const bonus=Math.min(sSt,7);const xpE=3+bonus;
+    award(xpE,`🃏 +${xpE} XP${sSt>2?' 🔥×'+sSt:''}`);
+  }else{sSt=0;sAg++;}
+  uFS();
+  di=(di+1)%deck.length;
+  if(di===0)toast('🎉 Set complete!');
+  setTimeout(showCard,150);
+}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  AI COACH                                            ║
+// ╚══════════════════════════════════════════════════════╝
+const PM={
+free:`You are a warm Moroccan Darija coach for Jerzay, a French-speaking learner (A2) who does field service.
+Chat naturally in Darija + French. Always write Darija in BOTH Arabic script AND Latin (3=ع,7=ح,9=ق,ch=ش,gh=غ,kh=خ).
+Max 4 lines. Gently note errors. Ask follow-up. Never start with "Of course!".
+END with exactly: {"verdict":"none","xp":0}`,
+
+quiz:`You are a Darija quiz master for Jerzay. One question at a time. Arabic + Latin always.
+Difficulty: easy=vocab(+8xp), medium=phrase(+15xp), hard=grammar/full sentence(+25xp).
+✅ Correct → "✅ Mzyan! [note]" + next Q.  ❌ Wrong → "❌ Machi mzyan — [correct] [why]".
+Escalate after 2 correct. Drop after 2 wrong.
+END with exactly: {"verdict":"correct|wrong|partial|question","xp":0,"difficulty":"easy|medium|hard"}`,
+
+correct:`You are a Darija corrector. Learner writes Darija (or attempts).
+Always: 1) Corrected form (Arabic+Latin) 2) What was wrong (1 line) 3) What was right.
+If perfect → say so + bonus tip.
+END with exactly: {"verdict":"perfect|good|poor","xp":20|10|3}`,
+
+roleplay:`You play Moroccan characters for Darija practice. Scenarios: neighbor, souk, family visit, field service.
+Stay in character in natural Darija (Arabic+Latin). Break only for big errors then resume.
+Describe scenario, then start. Evaluate Darija quality.
+END with exactly: {"verdict":"natural|okay|broken","xp":18|8|2}`,
+
+explain:`You explain Darija grammar/vocab. Structure: 1.Meaning 2.Pattern 3.Usage 4.Example(Arabic+Latin+French). Use French analogies.
+END with exactly: {"verdict":"explained","xp":5}`,
+
+story:`You write short Darija micro-stories (4–6 lines) related to spiritual themes or daily Moroccan life.
+Present: Arabic paragraph → Latin transliteration → French translation.
+End with 2 comprehension questions. Evaluate learner's comprehension answers.
+END with exactly: {"verdict":"explained|correct|wrong","xp":10|15|0}`,
+};
+const CHIPS_D={
+free:['كيف داير؟','Teach me something','Correct my Darija','مرسي بزاف'],
+quiz:['Quiz me!','Harder','Easier','ما عرفتش'],
+correct:['كنحب نتعلم دارجة','أنا من باريس','بغيت نمشي للسوق','واش مزيان؟'],
+roleplay:['Start at the door','Souk vendor','Moroccan family','Neighbor chat'],
+explain:['Explain: ma…ch','Explain: kay-','What is ghadi?','How to say "I must"'],
+story:['A story about faith','Daily life story','Story about family','New story please'],
+};
+const INTROS_D={
+free:'💬 Kif dayr Jerzay? What would you like to practice?',
+quiz:'🎯 Quiz mode! Let\'s test your Darija — wach nbiw?',
+correct:'✏️ Correction mode! Write anything in Darija and I\'ll correct + explain.',
+roleplay:'🎭 Roleplay! I\'ll put you in a real Moroccan situation. Ready?',
+explain:'📘 Explain mode! Ask me any Darija grammar or vocab question.',
+story:'📜 Story mode! I\'ll write a short Darija story with comprehension questions.',
+};
+const XP_LABELS={correct:'✅ Correct',perfect:'🌟 Perfect!',good:'👍 Good',natural:'🗣 Natural!',okay:'📈 Keep going',explained:'📘 Learned',partial:'🔶 Partial',poor:'💪 Effort',broken:'💪 Effort'};
+
+function setMode(mode,btn){
+  cMode=mode;
+  document.querySelectorAll('.mb').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  else document.querySelector(`.mb[onclick*="'${mode}'"]`)?.classList.add('on');
+  rChips();
+  if(cHist.length>0)addB('ai',INTROS_D[mode]||'');
+}
+function rChips(){
+  const cc=document.getElementById('chips');cc.innerHTML='';
+  (CHIPS_D[cMode]||[]).forEach(t=>{
+    const c=document.createElement('button');c.className='chip';c.textContent=t;
+    c.onclick=()=>{document.getElementById('cta').value=t;cSend();};cc.appendChild(c);
+  });
+}
+function addB(role,text){
+  const empty=document.getElementById('eChat');if(empty)empty.remove();
+  const box=document.getElementById('msgbox');
+  const row=document.createElement('div');row.className='msg'+(role==='user'?' u':'');
+  const av=document.createElement('div');av.className='mav2 '+(role==='user'?'u':'ai');av.textContent=role==='user'?'🙂':'🤖';
+  const b=document.createElement('div');b.className='mb2 '+(role==='user'?'u':'ai');
+  b.innerHTML=fmtM(text);
+  row.appendChild(av);row.appendChild(b);box.appendChild(row);
+  requestAnimationFrame(()=>box.scrollTop=box.scrollHeight);
+}
+function fmtM(t){
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .replace(/`(.*?)`/g,'<code style="background:var(--s3);padding:1px 5px;border-radius:4px;font-size:12px">$1</code>')
+    .replace(/\n/g,'<br>');
+}
+async function cSend(){
+  const inp=document.getElementById('cta');
+  const text=inp.value.trim();if(!text||cLoad)return;
+  cLoad=true;document.getElementById('csnd').disabled=true;
+  addB('user',text);cHist.push({role:'user',content:text});
+  inp.value='';inp.style.height='auto';
+  // typing
+  const box=document.getElementById('msgbox');
+  const empty=document.getElementById('eChat');if(empty)empty.remove();
+  const tr=document.createElement('div');tr.id='tr';tr.className='typing-row';
+  tr.innerHTML=`<div class="mav2 ai">🤖</div><div class="tdots"><div class="td"></div><div class="td"></div><div class="td"></div></div>`;
+  box.appendChild(tr);box.scrollTop=box.scrollHeight;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,system:PM[cMode]||PM.free,messages:cHist})
+    });
+    const data=await r.json();
+    document.getElementById('tr')?.remove();
+    if(data.content){
+      const full=data.content.map(b=>b.text||'').join('');
+      let verdict=null,display=full;
+      const jm=full.match(/\{[^{}]{0,200}\}\s*$/s);
+      if(jm){try{verdict=JSON.parse(jm[0]);}catch(e){}display=full.slice(0,jm.index).trim();}
+      cHist.push({role:'assistant',content:display});
+      if(cHist.length>22)cHist=cHist.slice(-22);
+      addB('ai',display);
+      if(verdict?.xp>0){
+        ST.cStr=(ST.cStr||0)+1;save();
+        const sb=ST.cStr>=3?Math.min(ST.cStr-2,10):0;
+        const tot=verdict.xp+sb;
+        award(tot,`${XP_LABELS[verdict.verdict]||'⭐'} +${tot} XP${sb>0?' (🔥 +'+sb+')':''}`);
+      }else if(verdict?.verdict==='wrong'){ST.cStr=0;save();}
+    }
+  }catch(e){document.getElementById('tr')?.remove();addB('ai','⚠️ Network error — please try again.');}
+  cLoad=false;document.getElementById('csnd').disabled=false;
+}
+function ctaKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();cSend();}}
+function ctaGrow(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,96)+'px';}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  VOCAB                                               ║
+// ╚══════════════════════════════════════════════════════╝
+const VCATS=[
+  {k:'greet',l:'👋 Greetings'},{k:'spirit',l:'🕊 Spiritual'},
+  {k:'family',l:'👨‍👩‍👧 Family'},{k:'daily',l:'☀️ Daily'},
+  {k:'verbs',l:'⚡ Verbs'},{k:'nums',l:'🔢 Numbers'},
+  {k:'food',l:'🍵 Food'},{k:'gram',l:'📐 Grammar'},
+  {k:'culture',l:'🏺 Culture'},{k:'modern',l:'📱 Modern'},
+];
+function rVocabCats(){
+  const bar=document.getElementById('vcbar');bar.innerHTML='';
+  VCATS.forEach(c=>{
+    const b=document.createElement('button');b.className='vct'+(c.k===vCat?' on':'');
+    b.textContent=c.l;
+    b.onclick=()=>{vCat=c.k;document.querySelectorAll('.vct').forEach(x=>x.classList.remove('on'));b.classList.add('on');rVocab();};
+    bar.appendChild(b);
+  });
+}
+const total500=Object.values(V).flat().length;
+function rVocab(){
+  const words=(V[vCat]||[]).filter(w=>!vQ||(w.ar+w.la+w.en+w.fr).toLowerCase().includes(vQ));
+  document.getElementById('vinfo').textContent=words.length+' words in this category';
+  document.getElementById('vChip').textContent=total500+' total';
+  const cont=document.getElementById('vwords');
+  const frag=document.createDocumentFragment();
+  words.forEach(w=>{
+    const item=document.createElement('div');item.className='vi';
+    item.innerHTML=`<div class="vr1"><div class="var2">${w.ar}</div><div class="vlat2">${w.la}</div><div class="ven2">${w.en}</div></div>
+      <div class="vexp"><div class="vexin">
+        <div class="vfr2">🇫🇷 ${w.fr}</div>
+        ${w.ex?`<div class="vexar">${w.ex}</div>`:''}
+        ${w.tip?`<div class="vtip2">💡 ${w.tip}</div>`:''}
+      </div></div>`;
+    item.onclick=()=>item.classList.toggle('open');
+    frag.appendChild(item);
+  });
+  cont.innerHTML='';cont.appendChild(frag);
+  if(!words.length)cont.innerHTML=`<div style="padding:36px;text-align:center;color:var(--t3);font-size:13px">No words found</div>`;
+}
+function fVocab(){vQ=document.getElementById('vs').value.trim().toLowerCase();rVocab();}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  XP & TOASTS                                         ║
+// ╚══════════════════════════════════════════════════════╝
+function award(n,label){
+  ST.xp+=n;save();rHome();
+  if(label)toast(label);
+  xpPop('+'+n);
+}
+let toastT;
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800);
+}
+function xpPop(msg){
+  const el=document.createElement('div');el.className='xpp';el.textContent=msg;
+  el.style.cssText=`top:${56+Math.random()*36}px;left:${20+Math.random()*50}%`;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),900);
+}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  INIT                                                ║
+// ╚══════════════════════════════════════════════════════╝
+rHome();
+rVocabCats();
+rVocab();
+rChips();
+loadDeck();
+</script>
+</body>
+</html>
